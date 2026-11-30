@@ -1,6 +1,6 @@
 # rtl9617c-packages
 
-OpenWrt / ImmortalWrt package feed aggregating the decoupled Realtek RTL9617C (Taurus) packages (including out-of-tree PE kernel driver, bare-metal firmware, and LuCI apps). Each package directory is a Git submodule pointing directly to its standalone source repository:
+OpenWrt / ImmortalWrt package feed aggregating the decoupled Realtek RTL9617C (Taurus) packages (including out-of-tree PE kernel drivers, bare-metal firmware, and LuCI apps). Packages below live either in-tree or as Git submodules pointing to their standalone source repositories:
 
 | Package | Upstream Repository | Notes |
 | --- | --- | --- |
@@ -10,6 +10,7 @@ OpenWrt / ImmortalWrt package feed aggregating the decoupled Realtek RTL9617C (T
 | `luci-app-rtl9617c-qos-v2` | https://github.com/crysister/luci-app-rtl9617c-qos-v2 | Smart Hardware SQM v2 Cockpit + out-of-tree `kmod-rtl9617c-dpi` first-packet L7 DPI & RTT Autorate (mutually exclusive with v1) |
 | `rtl9617c-pe-offload` | https://github.com/crysister/rtl9617c-pe-offload | Out-of-tree `kmod-rtl9617c-pe` + Taroko MIPS-I PE bare-metal firmware & `ubus` backend |
 | `luci-app-rtl9617c-pe` | https://github.com/crysister/luci-app-rtl9617c-pe | LuCI PE0/PE1 dashboard & one-click controls |
+| `rtl9617c-wfo` | In-tree (`rtl9617c-wfo/`) | Out-of-tree `kmod-rtl9617c-wfo` + source-built `rtl9617c-wfo-firmware` (`pe-radio.bin`) for multi-SSID `rtw89` Wi-Fi hardware offload |
 
 > Core SoC kernel drivers, DTS, patches, and driver host unit tests stay in the OpenWrt / ImmortalWrt target tree (`target/linux/rtl9617c/`). Every package in this feed is decoupled so it builds cleanly on both `https://github.com/lyq1996/rtl9617c-openwrt` and `https://github.com/crysister/rtl9617c-immortalwrt` without requiring main-tree kernel patches, extra `config-6.18` selections, or third-party feeds.
 
@@ -17,8 +18,9 @@ OpenWrt / ImmortalWrt package feed aggregating the decoupled Realtek RTL9617C (T
 
 - **Zero third-party feed lock-in**: `luci-app-rtl9617c-pon` no longer hard-depends on `luci-theme-argon` / `luci-i18n-argon-config-zh-cn` (auto-applies Argon only if installed).
 - **Out-of-tree PE driver (`kmod-rtl9617c-pe`)**: `rtl9617c-pe-offload` builds `rtl9617c-pe.ko` completely out-of-tree against stock RTL9617C kernels/DTBs (no DTS edits, no main-tree patches) and installs the prebuilt `firmware/pe-offload.bin` by default (pass `RTL9617C_PE_REBUILD_FW=1` to rebuild firmware with MIPS-capable `clang`/`lld`).
+- **Out-of-tree Wi-Fi Hardware Offload (`kmod-rtl9617c-wfo` & `rtl9617c-wfo-firmware`)**: `rtl9617c-wfo` builds `rtl9617c-wfo.ko` out-of-tree and attaches dynamically to `rtw89` through the pure Linux kernel registration ABI (`<linux/rtl9617c-wfo.h>`, without leaking `mac80211`/backports structs), supporting full multi-SSID uplink and downlink offload across AP and STA VIFs as well as clean runtime attach/detach (`rmmod rtl9617c-wfo`). `pe-radio.bin` is **always compiled from source** during package build using MIPS32-capable `clang`, `ld.lld`, `llvm-objcopy` (17/18/19 or unversioned), and `python3` (for Taroko ISA validation via `check_pe_isa.py`).
 - **Auto-selected QoS kernel modules**: `luci-app-rtl9617c-qos` pulls standard OpenWrt `+tc +kmod-sched-flower +kmod-sched-act-police +kmod-sched-mqprio`, so upstream trees that did not enable those `CONFIG_NET_SCH_*`/`CLS_*`/`ACT_*` options in `config-6.18` build them automatically as modules (and built-in trees like `rtl9617c-immortalwrt` satisfy them via `modules.builtin`). Optional NI/FE/crypto/ETS kernel extensions are probed at runtime and degrade gracefully when absent.
-- **Target scoping**: All 6 packages carry `@TARGET_rtl9617c`, so adding this feed will never break non-`rtl9617c` targets or emit Kconfig unmet-dependency warnings. `luci-app-rtl9617c-qos` (v1) and `luci-app-rtl9617c-qos-v2` (v2) declare `CONFLICTS` so only one is installed at a time.
+- **Target scoping**: All packages carry `@TARGET_rtl9617c`, so adding this feed will never break non-`rtl9617c` targets or emit Kconfig unmet-dependency warnings. `luci-app-rtl9617c-qos` (v1) and `luci-app-rtl9617c-qos-v2` (v2) declare `CONFLICTS` so only one is installed at a time.
 
 ## Usage
 
