@@ -1,6 +1,6 @@
 # rtl9617c-packages
 
-OpenWrt / ImmortalWrt package feed aggregating the decoupled Realtek RTL9617C (Taurus) packages (including out-of-tree PE kernel drivers, bare-metal firmware, and LuCI apps). Packages below live either in-tree or as Git submodules pointing to their standalone source repositories:
+OpenWrt / ImmortalWrt package feed aggregating the decoupled Realtek RTL9617C (Taurus) packages (including out-of-tree PE kernel drivers, bare-metal firmware, and LuCI apps). All packages are included as Git submodules pointing to their standalone source repositories:
 
 | Package | Upstream Repository | Notes |
 | --- | --- | --- |
@@ -10,7 +10,7 @@ OpenWrt / ImmortalWrt package feed aggregating the decoupled Realtek RTL9617C (T
 | `luci-app-rtl9617c-qos-v2` | https://github.com/crysister/luci-app-rtl9617c-qos-v2 | Smart Hardware SQM v2 Cockpit + out-of-tree `kmod-rtl9617c-dpi` first-packet L7 DPI & RTT Autorate (mutually exclusive with v1) |
 | `rtl9617c-pe-offload` | https://github.com/crysister/rtl9617c-pe-offload | Out-of-tree `kmod-rtl9617c-pe` + Taroko MIPS-I PE bare-metal firmware & `ubus` backend |
 | `luci-app-rtl9617c-pe` | https://github.com/crysister/luci-app-rtl9617c-pe | LuCI PE0/PE1 dashboard & one-click controls |
-| `rtl9617c-wfo` | In-tree (`rtl9617c-wfo/`) | Out-of-tree `kmod-rtl9617c-wfo` + source-built `rtl9617c-wfo-firmware` (`pe-radio.bin`) for multi-SSID `rtw89` Wi-Fi hardware offload |
+| `rtl9617c-wfo` | https://github.com/crysister/rtl9617c-wfo | Out-of-tree `kmod-rtl9617c-wfo` + source-built `rtl9617c-wfo-firmware` (`pe-radio.bin`) for multi-SSID `rtw89` Wi-Fi hardware offload |
 
 > Core SoC kernel drivers, DTS, patches, and driver host unit tests stay in the OpenWrt / ImmortalWrt target tree (`target/linux/rtl9617c/`). Every package in this feed is decoupled so it builds cleanly on both `https://github.com/lyq1996/rtl9617c-openwrt` and `https://github.com/crysister/rtl9617c-immortalwrt` without requiring main-tree kernel patches, extra `config-6.18` selections, or third-party feeds.
 
@@ -37,7 +37,7 @@ Update and install (OpenWrt `scripts/feeds` automatically initializes Git submod
 ./scripts/feeds install -a -p rtl9617c
 ```
 
-> If your main tree already bundles `package/rtl9617c/{rtl9617c-pon-control,luci-app-rtl9617c-pon}` (for example `lyq1996/rtl9617c-openwrt`), the command above installs the additional packages (`luci-app-rtl9617c-qos`, `rtl9617c-pe-offload`, `luci-app-rtl9617c-pe`) alongside them. Pass `-f` (`./scripts/feeds install -a -f -p rtl9617c`) if you also want to override the bundled PON packages with this feed's versions.
+> If your main tree already bundles `package/rtl9617c/{rtl9617c-pon-control,luci-app-rtl9617c-pon}` (for example `lyq1996/rtl9617c-openwrt`), the command above installs the additional packages (`luci-app-rtl9617c-qos`, `rtl9617c-pe-offload`, `luci-app-rtl9617c-pe`, `rtl9617c-wfo`) alongside them. Pass `-f` (`./scripts/feeds install -a -f -p rtl9617c`) if you also want to override the bundled PON packages with this feed's versions.
 
 Optional LuCI Overview status patch (adds SoC temperature & TRNG status):
 

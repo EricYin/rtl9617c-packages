@@ -22,3 +22,7 @@
 	path = luci-app-rtl9617c-qos-v2
 	url = https://github.com/crysister/luci-app-rtl9617c-qos-v2.git
 	branch = main
+[submodule "rtl9617c-wfo"]
+	path = rtl9617c-wfo
+	url = https://github.com/crysister/rtl9617c-wfo.git
+	branch = main
