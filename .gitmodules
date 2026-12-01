@@ -26,3 +26,11 @@
 	path = rtl9617c-wfo
 	url = https://github.com/crysister/rtl9617c-wfo.git
 	branch = main
+[submodule "openwrt-fttr"]
+	path = openwrt-fttr
+	url = https://github.com/LazuliKao/openwrt-fttr.git
+	branch = feat/tianyi-tyfza1
+[submodule "luci-app-fttr"]
+	path = luci-app-fttr
+	url = https://github.com/crysister/luci-app-rtl9617c-fttr.git
+	branch = package
