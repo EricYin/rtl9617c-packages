@@ -34,3 +34,7 @@
 	path = luci-app-fttr
 	url = https://github.com/crysister/luci-app-rtl9617c-fttr.git
 	branch = package
+[submodule "rtl9617c-fxs"]
+	path = rtl9617c-fxs
+	url = https://github.com/crysister/rtl9617c-fxs.git
+	branch = main
