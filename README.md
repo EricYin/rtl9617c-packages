@@ -61,6 +61,16 @@ Realtek **RTL9617C (Taurus)** 是一颗规格极其豪华的光猫路由 SoC：�
       <p align="center"><b>📞 可选 56k V.92/V.90 复古拨号入网 + 实时音频监听</b><br /><sub>实测 V.90 48000/31200 bps (42.1 dB SNR)、网页实时听拨号握手音</sub></p>
     </td>
   </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/images/fttr-cockpit.png" alt="天邑 TYFZA1 FTTR 光网络驾驶舱与 BOSA 四联精密仪表盘" width="100%" />
+      <p align="center"><b>🔆 FTTR 光网络驾驶舱 & BOSA 四联精密仪表盘（TYFZA1）</b><br /><sub>16 路光功率预算矩阵、GN25L99 精密圆弧仪表盘与双轴脉冲频谱</sub></p>
+    </td>
+    <td width="50%">
+      <img src="docs/images/pe-wfo.png" alt="天邑 TYFZA1 开源 Wi-Fi WFO 双核运行看板" width="100%" />
+      <p align="center"><b>📶 开源 Wi-Fi WFO 双核硬件卸载看板（TYFZA1）</b><br /><sub>源码构建 <code>pe-radio.bin</code> · phy0/phy1 双频激活、PE0 上行 / PE1 下行分工</sub></p>
+    </td>
+  </tr>
 </table>
 
 ---
