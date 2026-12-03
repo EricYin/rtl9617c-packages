@@ -6,6 +6,8 @@
 
 *10G 全协议 PON · 双核 800 MHz PE 裸机卸载 · 开源 Wi-Fi WFO 硬件加速 · 首包七层 DPI 0% CPU 硬件流控 · FTTR 全光组网 · 原生 ARM64 电话口 & 56k 复古拨号*
 
+**简体中文** | [English](README_EN.md)
+
 [![License: GPL-2.0](https://img.shields.io/badge/License-GPL--2.0-blue.svg)](LICENSE)
 [![Target: RTL9617C](https://img.shields.io/badge/Target-Realtek%20RTL9617C%20(Taurus)-brightgreen.svg)](#兼容机型与主仓库生态)
 [![OpenWrt & ImmortalWrt](https://img.shields.io/badge/OpenWrt%20%2F%20ImmortalWrt-Linux%206.18-orange.svg)](#快速接入与编译)
