@@ -155,14 +155,38 @@ flowchart TB
 
 ## 🚀 快速接入与编译
 
-### 1. 添加软件源
-在你的 OpenWrt / ImmortalWrt 根目录 `feeds.conf.default` 中加入一行：
+> [!IMPORTANT]
+> **源码主仓库选择（必读）**：官方原版 `openwrt/openwrt` 与 `immortalwrt/immortalwrt` 主线尚未包含 `rtl9617c` 目标平台驱动，请务必基于以下专用主仓库进行编译：
+> - **编译 OpenWrt**：请使用 [**lyq1996/rtl9617c-openwrt**](https://github.com/lyq1996/rtl9617c-openwrt)（`refactor` 分支，已内置本软件源）
+> - **编译 ImmortalWrt**：请使用 [**crysister/rtl9617c-immortalwrt**](https://github.com/crysister/rtl9617c-immortalwrt)（`master` 分支，已内置本软件源）
+
+### 1. 拉取主仓库源码
+
+```sh
+# 方式 A：编译 OpenWrt（必须使用 lyq1996/rtl9617c-openwrt）
+git clone -b refactor https://github.com/lyq1996/rtl9617c-openwrt.git
+cd rtl9617c-openwrt
+
+# 方式 B：编译 ImmortalWrt（使用 crysister/rtl9617c-immortalwrt）
+# git clone https://github.com/crysister/rtl9617c-immortalwrt.git
+# cd rtl9617c-immortalwrt
+```
+
+### 2. 确认软件源配置
+以上两个主仓库的 `feeds.conf.default` 均已默认包含本软件源；如手动接入，请确认包含以下行：
 
 ```text
 src-git rtl9617c https://github.com/crysister/rtl9617c-packages.git
 ```
 
-### 2. 更新并安装（自动拉取全部 Submodule）
+### 3. 更新并安装（自动拉取全部 Submodule）
+
+```sh
+./scripts/feeds update -a
+./scripts/feeds install -a
+```
+
+或仅单独更新本软件源：
 
 ```sh
 ./scripts/feeds update rtl9617c
@@ -171,13 +195,13 @@ src-git rtl9617c https://github.com/crysister/rtl9617c-packages.git
 
 > **提示**：如果你的主树已经自带了 `package/rtl9617c/{rtl9617c-pon-control,luci-app-rtl9617c-pon}`，上述命令会自动安装其余所有扩展包；如需用本 Feed 中的最新版本一并覆盖主树内建 PON 包，附加 `-f` 参数即可：`./scripts/feeds install -a -f -p rtl9617c`。
 
-### 3. 可选：应用 LuCI 系统总览补丁（在首页展示 SoC 温度与硬件熵源）
+### 4. 可选：应用 LuCI 系统总览补丁（在首页展示 SoC 温度与硬件熵源）
 
 ```sh
 ./feeds/rtl9617c/apply-luci-patches.sh
 ```
 
-### 4. 编译环境说明
+### 5. 编译环境说明
 - **PON OMCI (`rtl9617c-pon-control`) / FTTR (`openwrt-fttr`)**：需要宿主机具备 Rust `cargo` 及 `aarch64-unknown-linux-musl` target（或使用 OpenWrt `staging_dir` 提供的 Rust 工具链）。
 - **Wi-Fi WFO 固件 (`rtl9617c-wfo-firmware`)**：每次构建从源码实时编译 `pe-radio.bin`，需要宿主机具备支持 MIPS32 目标的 `clang`、`ld.lld`、`llvm-objcopy` 及 `python3`。
 - **目标隔离**：所有软件包均限定 `@TARGET_rtl9617c`，不会对其他架构/目标产生任何 Kconfig 警告或依赖污染。
