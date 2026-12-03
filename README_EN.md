@@ -35,21 +35,21 @@ This feed unlocks every piece of that hardware in **100% open-source, cleanly de
 <table>
   <tr>
     <td width="50%">
-      <img src="docs/images/pon-status.png" alt="ONU Live Optical Link & DDMI Telemetry" width="100%" />
+      <img src="docs/images/en/pon-status.png" alt="ONU Live Optical Link & DDMI Telemetry" width="100%" />
       <p align="center"><b>📡 Multi-Protocol PON & A2h BOSA DDMI Telemetry</b><br /><sub>Live 10G EPON / GPON / XG(S)-PON status, optical power & TRNG entropy</sub></p>
     </td>
     <td width="50%">
-      <img src="docs/images/pe-dashboard.png" alt="Dual 800 MHz PE0/PE1 Coprocessor Dashboard" width="100%" />
+      <img src="docs/images/en/pe-dashboard.png" alt="Dual 800 MHz PE0/PE1 Coprocessor Dashboard" width="100%" />
       <p align="center"><b>⚡ Dual 800 MHz Taroko PE0/PE1 Dashboard</b><br /><sub>Non-exclusive FQ-CoDel / IPSec / SRv6 / Multicast, self-test & idle clock gating</sub></p>
     </td>
   </tr>
   <tr>
     <td width="50%">
-      <img src="docs/images/qos-v2-cockpit.png" alt="Smart Hardware SQM v2 Live Cockpit" width="100%" />
+      <img src="docs/images/en/qos-v2-cockpit.png" alt="Smart Hardware SQM v2 Live Cockpit" width="100%" />
       <p align="center"><b>🚀 Smart Hardware SQM v2 Cockpit (DPI + 0% CPU)</b><br /><sub>First-packet TLS/QUIC SNI & OpenAppFilter + hot 8-VoQ weight tuning</sub></p>
     </td>
     <td width="50%">
-      <img src="docs/images/qos-v2-audit.png" alt="L3TE POL2 Hardware Behavior Audit" width="100%" />
+      <img src="docs/images/en/qos-v2-audit.png" alt="L3TE POL2 Hardware Behavior Audit" width="100%" />
       <p align="center"><b>📊 L3TE POL2 Silicon-Level Behavior Audit</b><br /><sub>64-slot 0% CPU hardware accounting, donut chart, Sankey & SNI log</sub></p>
     </td>
   </tr>
@@ -65,11 +65,11 @@ This feed unlocks every piece of that hardware in **100% open-source, cleanly de
   </tr>
   <tr>
     <td width="50%">
-      <img src="docs/images/fttr-cockpit.png" alt="Tianyi TYFZA1 FTTR Optical Cockpit & Quad BOSA Gauges" width="100%" />
+      <img src="docs/images/en/fttr-cockpit.png" alt="Tianyi TYFZA1 FTTR Optical Cockpit & Quad BOSA Gauges" width="100%" />
       <p align="center"><b>🔆 FTTR Optical Cockpit & Quad BOSA Gauges (TYFZA1)</b><br /><sub>16-slot optical power budget matrix, GN25L99 quad gauges & pulse spectrum</sub></p>
     </td>
     <td width="50%">
-      <img src="docs/images/pe-wfo.png" alt="Tianyi TYFZA1 Open-Source Wi-Fi WFO Dual-PE Dashboard" width="100%" />
+      <img src="docs/images/en/pe-wfo.png" alt="Tianyi TYFZA1 Open-Source Wi-Fi WFO Dual-PE Dashboard" width="100%" />
       <p align="center"><b>📶 Open-Source Wi-Fi WFO Dual-PE Dashboard (TYFZA1)</b><br /><sub>Source-built <code>pe-radio.bin</code> across phy0/phy1 — PE0 RX Uplink / PE1 TX Downlink</sub></p>
     </td>
   </tr>
