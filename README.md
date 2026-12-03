@@ -1,51 +1,191 @@
-# rtl9617c-packages
+<div align="center">
 
-OpenWrt / ImmortalWrt package feed aggregating the decoupled Realtek RTL9617C (Taurus) packages (including out-of-tree PE kernel drivers, bare-metal firmware, and LuCI apps). All packages are included as Git submodules pointing to their standalone source repositories:
+# 🚀 rtl9617c-packages
 
-| Package | Upstream Repository | Notes |
-| --- | --- | --- |
-| `rtl9617c-pon-control` | https://github.com/crysister/rtl9617c-pon-control | PON control daemon & CLI |
-| `luci-app-rtl9617c-pon` | https://github.com/crysister/luci-app-rtl9617c-pon | LuCI PON management UI |
-| `luci-app-rtl9617c-qos` | https://github.com/crysister/luci-app-rtl9617c-qos | LuCI QoS / Offload / DoS / Mirror UI (v1; mutually exclusive with `qos-v2`) |
-| `luci-app-rtl9617c-qos-v2` | https://github.com/crysister/luci-app-rtl9617c-qos-v2 | Smart Hardware SQM v2 Cockpit + out-of-tree `kmod-rtl9617c-dpi` first-packet L7 DPI & RTT Autorate (mutually exclusive with v1) |
-| `rtl9617c-pe-offload` | https://github.com/crysister/rtl9617c-pe-offload | Out-of-tree `kmod-rtl9617c-pe` + Taroko MIPS-I PE bare-metal firmware & `ubus` backend |
-| `luci-app-rtl9617c-pe` | https://github.com/crysister/luci-app-rtl9617c-pe | LuCI PE0/PE1 dashboard & one-click controls |
-| `rtl9617c-wfo` | https://github.com/crysister/rtl9617c-wfo | Out-of-tree `kmod-rtl9617c-wfo` + source-built `rtl9617c-wfo-firmware` (`pe-radio.bin`) for multi-SSID `rtw89` Wi-Fi hardware offload |
-| `openwrt-fttr` | https://github.com/LazuliKao/openwrt-fttr (`feat/tianyi-tyfza1`) | Pure-Rust FTTR OLT controller (`openwrt-fttr`: `fttrd`/`fttrctl`) + out-of-tree `kmod-tyfza1-cane-fpga` (`/dev/fpga_mdio`) for Tianyi TYFZA1 Cane 2.5G FPGA |
-| `luci-app-fttr` | https://github.com/crysister/luci-app-rtl9617c-fttr (`package`) | Zero-Node prebuilt LuCI FTTR management UI styled to match the RTL9617C Vantage/Argon/Bootstrap design system |
-| `rtl9617c-fxs` | https://github.com/crysister/rtl9617c-fxs | Native ARM64 ZSI FXS/POTS driver (`kmod-rtl9617c-fxs`, `/dev/fxs0` + ALSA `hw:0,0`, PE0/PE1 free), CLI/ubus (`rtl9617c-fxs-tools`), LuCI dashboard (`luci-app-rtl9617c-fxs`), and optional retro 56k V.92/V.90 dial-up PPP server (`rtl9617c-fxs-v90d`, unselected by default) |
+**Realtek RTL9617C (Taurus) 开源硬件全栈软件包源（OpenWrt / ImmortalWrt 通用 Feed）**
 
-> Core SoC kernel drivers, DTS, patches, and driver host unit tests stay in the OpenWrt / ImmortalWrt target tree (`target/linux/rtl9617c/`). Every package in this feed is decoupled so it builds cleanly on both `https://github.com/lyq1996/rtl9617c-openwrt` and `https://github.com/crysister/rtl9617c-immortalwrt` without requiring main-tree kernel patches, extra `config-6.18` selections, or third-party feeds.
+*10G 全协议 PON · 双核 800 MHz PE 裸机卸载 · 开源 Wi-Fi WFO 硬件加速 · 首包七层 DPI 0% CPU 硬件流控 · FTTR 全光组网 · 原生 ARM64 电话口 & 56k 复古拨号*
 
-## Main-Tree Decoupling & Compatibility
+[![License: GPL-2.0](https://img.shields.io/badge/License-GPL--2.0-blue.svg)](LICENSE)
+[![Target: RTL9617C](https://img.shields.io/badge/Target-Realtek%20RTL9617C%20(Taurus)-brightgreen.svg)](#兼容机型与主仓库生态)
+[![OpenWrt & ImmortalWrt](https://img.shields.io/badge/OpenWrt%20%2F%20ImmortalWrt-Linux%206.18-orange.svg)](#快速接入与编译)
+[![Submodules: 10](https://img.shields.io/badge/Modules-10%20Decoupled%20Submodules-blueviolet.svg)](#模块全家桶与核心卖点)
 
-- **Zero third-party feed lock-in**: `luci-app-rtl9617c-pon` no longer hard-depends on `luci-theme-argon` / `luci-i18n-argon-config-zh-cn` (auto-applies Argon only if installed).
-- **Out-of-tree PE driver (`kmod-rtl9617c-pe`)**: `rtl9617c-pe-offload` builds `rtl9617c-pe.ko` completely out-of-tree against stock RTL9617C kernels/DTBs (no DTS edits, no main-tree patches) and installs the prebuilt `firmware/pe-offload.bin` by default (pass `RTL9617C_PE_REBUILD_FW=1` to rebuild firmware with MIPS-capable `clang`/`lld`).
-- **Out-of-tree Wi-Fi Hardware Offload (`kmod-rtl9617c-wfo` & `rtl9617c-wfo-firmware`)**: `rtl9617c-wfo` builds `rtl9617c-wfo.ko` out-of-tree and attaches dynamically to `rtw89` through the pure Linux kernel registration ABI (`<linux/rtl9617c-wfo.h>`, without leaking `mac80211`/backports structs), supporting full multi-SSID uplink and downlink offload across AP and STA VIFs as well as clean runtime attach/detach (`rmmod rtl9617c-wfo`). `pe-radio.bin` is **always compiled from source** during package build using MIPS32-capable `clang`, `ld.lld`, `llvm-objcopy` (17/18/19 or unversioned), and `python3` (for Taroko ISA validation via `check_pe_isa.py`).
-- **Tianyi TYFZA1 FTTR (`openwrt-fttr`, `kmod-tyfza1-cane-fpga`, `luci-app-fttr`)**: `kmod-tyfza1-cane-fpga` (`@TARGET_rtl9617c`) provides a thin fail-closed `/dev/fpga_mdio` driver for Cane 2.5G FPGA MDIO Clause-22 transport, GPIO reset/status, NVMEM calibration readback, and DW-SPI0 bitstream streaming (zero closed blobs, zero `/dev/mem`, zero legacy sysfs GPIO, zero uplink `pon0` hijacking). On `TARGET_rtl9617c`, `openwrt-fttr` automatically selects the `tianyi-tyfza1` backend and disables Airoha-only NPU/FMCS options. `luci-app-fttr` tracks the zero-Node prebuilt `package` branch (`PKG_NAME:=luci-app-fttr`).
-- **Native ARM64 FXS Telephony & Optional 56k Dial-Up (`rtl9617c-fxs`)**: `kmod-rtl9617c-fxs` drives Cortina `SSP0` + `DMA_SSP` + `PER_SPI` ZSI directly from ARM64 Linux for Microsemi `Le9641`/`Le9643` ONTs (such as Youhua PT1500-H10) without using MIPS `dsp.img`, keeping PE0/PE1 100% free for network offload and WFO. Works with both DT binding (respecting `status = "disabled"` on PT1500-H01) and stock RTL9617C DTBs (gracefully returning `-ENODEV` on non-FXS hardware). The retro 56k dial-up PPP server (`rtl9617c-fxs-v90d`) is decoupled as a separate optional package (unselected by default in `menuconfig`, disabled in UCI by default) so the RJ11 port stays dedicated to real-world VoIP/telephony unless opted in.
-- **Auto-selected QoS kernel modules**: `luci-app-rtl9617c-qos` pulls standard OpenWrt `+tc +kmod-sched-flower +kmod-sched-act-police +kmod-sched-mqprio`, so upstream trees that did not enable those `CONFIG_NET_SCH_*`/`CLS_*`/`ACT_*` options in `config-6.18` build them automatically as modules (and built-in trees like `rtl9617c-immortalwrt` satisfy them via `modules.builtin`). Optional NI/FE/crypto/ETS kernel extensions are probed at runtime and degrade gracefully when absent.
-- **Target scoping**: All packages carry `@TARGET_rtl9617c`, so adding this feed will never break non-`rtl9617c` targets or emit Kconfig unmet-dependency warnings. `luci-app-rtl9617c-qos` (v1) and `luci-app-rtl9617c-qos-v2` (v2) declare `CONFLICTS` so only one is installed at a time.
+</div>
 
-## Usage
+---
 
-Add the feed to your `feeds.conf.default`:
+## 🌟 为什么选择 `rtl9617c-packages`？
 
+Realtek **RTL9617C (Taurus)** 是一颗规格极其豪华的光猫路由 SoC：内建四核 ARM64 CPU、10G 全协议 PON MAC、**L2/L3 硬件转发引擎（FE）**、**L2/L3 流量工程（TE / POL1 / POL2 / WRED / 8-VoQ）**、**片上密码引擎**、**两颗 800 MHz Taroko MIPS 协处理器（PE0 / PE1）** 以及 **ZSI 语音总线**。
+
+本软件源以**彻底开源、零主树侵入、OpenWrt 与 ImmortalWrt 双平台共用**为设计原则，将芯片里每一寸被原厂闭源系统封存的硬件能力全部解放，并提供统一、现代、高颜值的中英双语 LuCI 控制界面：
+
+- **🔓 100% 开源原生，彻底告别闭源黑盒**：原生 C11 + Rust PON 协议栈（OAM / OMCI）、源码实时编译的 Taroko MIPS 无线 WFO 固件（`pe-radio.bin`）、纯开源 3.8 KiB 有线 PE 固件（`pe-offload.bin`）、零闭源 `dsp.img` 的原生 ARM64 FXS 电话口驱动。
+- **⚡ 稳态 0% CPU 满速硬件流水线**：从 10G PON / 2.5G LAN 有线转发、首包七层 DPI 智能流控、单设备/应用/域名芯片令牌桶限速、芯片级行为审计，到 **开源多 SSID Wi-Fi WFO 硬件卸载**，稳态大流量几乎不占 ARM 主核。
+- **💎 彻底唤醒双核 800 MHz PE0 / PE1 协处理器**：无无线机型用 PE 跑 **FQ-CoDel / IPSec ESP / SRv6 / IPTV 组播 / L3QM 直通收包**，闲时自动关钟省电；带无线机型一键切入 **WFO 模式**压榨无线极限；且 FXS 电话口走原生 ARM64，**完全不抢占 PE 算力**。
+- **🛡️ 解耦共存，互刷零风险**：所有软件包均带 `@TARGET_rtl9617c` 作用域，绝不影响其他平台编译；可选内核扩展均在运行期自动探测优雅降级；无电话口机型（如 PT1500-H01）自动屏蔽 FXS 驱动并隐藏 LuCI 菜单。
+
+---
+
+## 🖼️ 实机界面与性能画廊
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/images/pon-status.png" alt="ONU 光链路状态与 DDMI 遥测" width="100%" />
+      <p align="center"><b>📡 全协议 PON 光链路 & A2h 光模块 DDMI 遥测</b><br /><sub>10G EPON / GPON / XG(S)-PON 实时状态、收发光功率与硬件熵源</sub></p>
+    </td>
+    <td width="50%">
+      <img src="docs/images/pe-dashboard.png" alt="双核 800MHz PE 协处理器看板" width="100%" />
+      <p align="center"><b>⚡ 双核 800 MHz Taroko PE0/PE1 协处理器看板</b><br /><sub>FQ-CoDel / IPSec / SRv6 / 组播非独占共享、核自检与一键省电关钟</sub></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/images/qos-v2-cockpit.png" alt="智能硬件流控 v2 驾驶舱" width="100%" />
+      <p align="center"><b>🚀 智能硬件流控 v2 驾驶舱（首包 DPI + 0% CPU）</b><br /><sub>TLS/QUIC SNI + OpenAppFilter 首包识别、8-VoQ 硬件队列权重热调</sub></p>
+    </td>
+    <td width="50%">
+      <img src="docs/images/qos-v2-audit.png" alt="芯片级 POL2 硬件行为审计" width="100%" />
+      <p align="center"><b>📊 L3TE POL2 芯片级硬件行为审计中心</b><br /><sub>64 槽位 0% CPU 硬件流量计数、实时环形图、桑基流向与 SNI 审计</sub></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/images/fxs-hardware.png" alt="原生 ARM64 FXS 电话口管理" width="100%" />
+      <p align="center"><b>☎️ 原生 ARM64 FXS 电话口与 ALSA 声卡（PE 零占用）</b><br /><sub>直驱 Le9641/Le9643、ALSA hw:0,0、600Ω/国标阻抗与 ZSI 环回自检</sub></p>
+    </td>
+    <td width="50%">
+      <img src="docs/images/fxs-v90d.png" alt="可选 56k 复古拨号入网与 Web Audio 实时监听台" width="100%" />
+      <p align="center"><b>📞 可选 56k V.92/V.90 复古拨号入网 + 实时音频监听</b><br /><sub>实测 V.90 48000/31200 bps (42.1 dB SNR)、网页实时听拨号握手音</sub></p>
+    </td>
+  </tr>
+</table>
+
+---
+
+## 🏗️ 全景技术架构
+
+```mermaid
+flowchart TB
+    subgraph UI["🖥️ 统一中文 / 英文 LuCI 控制面 (Argon / Vantage / Bootstrap)"]
+        U_PON["luci-app-rtl9617c-pon<br/>ONU 光链路 · DDMI · CPU 调频"]
+        U_PE["luci-app-rtl9617c-pe<br/>PE0/PE1 看板 · 模式切换"]
+        U_QOS["luci-app-rtl9617c-qos-v2 / v1<br/>硬件流控 · 应用限速 · 审计 · VPN"]
+        U_FTTR["luci-app-fttr<br/>FTTR 五维驾驶舱 · SVG 拓扑"]
+        U_FXS["luci-app-rtl9617c-fxs<br/>FXS 诊断 · 56k Web 音频监听"]
+    end
+
+    subgraph CORE["⚙️ 用户态控制面 & 树外内核引擎"]
+        C_PON["rtl9617c-pon-control<br/>pon-oamd / Rust pon-omcid"]
+        C_PE["rtl9617c-pe-offload<br/>kmod-rtl9617c-pe + 3.8K 裸机固件"]
+        C_WFO["rtl9617c-wfo<br/>kmod-rtl9617c-wfo + 源码编译 pe-radio.bin"]
+        C_DPI["kmod-rtl9617c-dpi<br/>首包七层 DPI / 反 BT / 审计"]
+        C_FTTR["openwrt-fttr<br/>Rust fttrd + kmod-tyfza1-cane-fpga"]
+        C_FXS["rtl9617c-fxs<br/>kmod-rtl9617c-fxs + 可选 fxs-v90d"]
+    end
+
+    subgraph HW["💎 Realtek RTL9617C (Taurus) 片上硬件引擎"]
+        H_PON["10G PON MAC + BOSA"]
+        H_FE["L2FE / L3FE / L3TE (POL1/POL2/WRED/8-VoQ) + Crypto"]
+        H_PE["双核 800 MHz Taroko PE0 / PE1"]
+        H_WIFI["rtw89 (RTL8852CE / RTL8192XBE)"]
+        H_FPGA["Cane 2.5G FTTR FPGA"]
+        H_SLIC["SSP0 + DMA_SSP + ZSI (Le9641/Le9643)"]
+    end
+
+    U_PON --> C_PON --> H_PON
+    U_PE --> C_PE --> H_PE
+    C_WFO --> H_PE
+    C_WFO --> H_WIFI
+    U_QOS --> C_DPI --> H_FE
+    U_FTTR --> C_FTTR --> H_FPGA
+    U_FXS --> C_FXS --> H_SLIC
 ```
+
+---
+
+## 📦 模块全家桶与核心卖点
+
+所有功能模块均以独立 Git Submodule 维护，点击子仓库链接可查看各模块详细文档、架构图与实机截图：
+
+### 📡 光接入与系统控制
+| 模块目录 | 独立子仓库 | 核心卖点与说明 | 协议 |
+| :--- | :--- | :--- | :---: |
+| `rtl9617c-pon-control` | [crysister/rtl9617c-pon-control](https://github.com/crysister/rtl9617c-pon-control) | 原生 C11 + Rust PON 控制套件（`pon-oamd` / `pon-omcid` / `pon-identity` / `pon-status` / `pon-leds`），全协议支持 EPON / 10G EPON / GPON / XG-PON / XGS-PON | GPL-2.0 |
+| `luci-app-rtl9617c-pon` | [crysister/luci-app-rtl9617c-pon](https://github.com/crysister/luci-app-rtl9617c-pon) | ONU 全栈 Web 管理界面：A2h 光功率 DDMI 遥测、LOID/SN 认证、L2/L3 FE 硬件转发透视、TRNG 熵源及 **SoC CPU 6–8 档 OPP 动态调频** | GPL-2.0 |
+
+### ⚡ 双核 PE 协处理器与 Wi-Fi 硬件卸载
+| 模块目录 | 独立子仓库 | 核心卖点与说明 | 协议 |
+| :--- | :--- | :--- | :---: |
+| `rtl9617c-pe-offload` | [crysister/rtl9617c-pe-offload](https://github.com/crysister/rtl9617c-pe-offload) | 零主树补丁树外驱动 `kmod-rtl9617c-pe` + 3.8 KiB Taroko MIPS-I 裸机固件：唤醒双核 800 MHz 算力承载 FQ-CoDel / IPSec / SRv6 / IPTV 组播 / L3QM 直通，空闲自动关钟省电 | GPL-2.0 |
+| `luci-app-rtl9617c-pe` | [crysister/luci-app-rtl9617c-pe](https://github.com/crysister/luci-app-rtl9617c-pe) | PE0 / PE1 实时监控看板：频率与利用率进度条、三态角色一键切换、在线核自检与密码引擎自检、特性占用表与一键关钟省电 | GPL-2.0 |
+| `rtl9617c-wfo` | [crysister/rtl9617c-wfo](https://github.com/crysister/rtl9617c-wfo) | 树外 `kmod-rtl9617c-wfo` + **全源码构建** `pe-radio.bin`：挂接开源 `rtw89` 实现多 SSID AP+STA 全双工无线硬件加速，支持 `rmmod` 安全卸载 | GPL-2.0 |
+
+### 🚀 硬件 QoS 流控、首包 DPI 审计与底层芯片加速
+| 模块目录 | 独立子仓库 | 核心卖点与说明 | 协议 |
+| :--- | :--- | :--- | :---: |
+| `luci-app-rtl9617c-qos-v2` | [crysister/luci-app-rtl9617c-qos-v2](https://github.com/crysister/luci-app-rtl9617c-qos-v2) | **（推荐旗舰版）** 内置树外 `kmod-rtl9617c-dpi` 首包七层 DPI（TLS/QUIC SNI、OpenAppFilter、反 BT、大象流、游戏 PPS 护栏）+ 8-VoQ 权重热调 + HW TBF/ETS 级联 + **POL2 应用/域名硬件限速** + **POL2 芯片级行为审计可视化** + 硬件加速/VPN 加密调频/DoS/镜像（与 v1 互斥） | GPL-2.0 |
+| `luci-app-rtl9617c-qos` | [crysister/luci-app-rtl9617c-qos](https://github.com/crysister/luci-app-rtl9617c-qos) | **（经典轻量版 v1）** 无需额外 DPI 内核模块，纯 `nftables` + 硬件 32 设备 MAC 限速、端口整形、DMA LSO / RSS / VPN 加密引擎 / DoS / 流量镜像（与 v2 互斥） | GPL-2.0 |
+
+### 🔆 FTTR 全光组网（天邑 TYFZA1）
+| 模块目录 | 独立子仓库 | 核心卖点与说明 | 协议 |
+| :--- | :--- | :--- | :---: |
+| `openwrt-fttr` | [LazuliKao/openwrt-fttr](https://github.com/LazuliKao/openwrt-fttr) (`feat/tianyi-tyfza1`) | 纯 Rust FTTR OLT 控制器（`fttrd`/`fttrctl`）+ 树外 `kmod-tyfza1-cane-fpga`（`/dev/fpga_mdio` 安全传输、零 `/dev/mem`、零劫持 `pon0`），在 RTL9617C 下自动启用 `tianyi-tyfza1` 后端 | Apache-2.0 / GPL-2.0 |
+| `luci-app-fttr` | [crysister/luci-app-rtl9617c-fttr](https://github.com/crysister/luci-app-rtl9617c-fttr) (`package`) | 零 Node.js 构建的 v3.3 五维一体 FTTR 控制中心：多分支光功率预算矩阵、原生 SVG 交互式全光拓扑工作室、TR-069 同步、光校准工作台与子系统总开关 | Apache-2.0 |
+
+### ☎️ 原生 ARM64 电话口与可选 56k 复古拨号
+| 模块目录 | 独立子仓库 | 核心卖点与说明 | 协议 |
+| :--- | :--- | :--- | :---: |
+| `rtl9617c-fxs` | [crysister/rtl9617c-fxs](https://github.com/crysister/rtl9617c-fxs) | 原生 ARM64 `Le9641`/`Le9643` ZSI 驱动（`/dev/fxs0` + ALSA `hw:0,0`，**PE0/PE1 零占用**，PT1500-H01 自动屏蔽）、`fxs-bridge` 诊断工具、LuCI 管理面板，以及**默认不勾选的可选复古 56k V.92/V.90 拨号 PPP 服务器 + `:8056` 实时网页听拨号音** | GPL-2.0 |
+
+---
+
+## 🖥️ 兼容机型与主仓库生态
+
+> 核心 SoC 内核驱动、DTS、内核补丁及主机单元测试位于各自 OpenWrt / ImmortalWrt 主仓库，本 Feed 与两者完全通用：
+
+| 关联主仓库 | 定位 | 已验证代表机型 |
+| :--- | :--- | :--- |
+| [**crysister/rtl9617c-immortalwrt**](https://github.com/crysister/rtl9617c-immortalwrt) | ImmortalWrt RTL9617C 维护主树（默认集成全套硬件流控/PE/FXS/FTTR 适配） | **友华 PT1500-H10 2.5G**（带 RJ11 电话口）、**友华 PT1500-H01 2.5G**（无电话口，双向安全互刷）、**天邑 TYFZA1 2.5G**（Wi-Fi 6 WFO + FTTR） |
+| [**lyq1996/rtl9617c-openwrt**](https://github.com/lyq1996/rtl9617c-openwrt) | OpenWrt 上游重构主树（Linux 6.18，`feeds.conf.default` 已内置本 Feed） | 同上 RTL9617C (Taurus) 家族机型 |
+
+---
+
+## 🚀 快速接入与编译
+
+### 1. 添加软件源
+在你的 OpenWrt / ImmortalWrt 根目录 `feeds.conf.default` 中加入一行：
+
+```text
 src-git rtl9617c https://github.com/crysister/rtl9617c-packages.git
 ```
 
-Update and install (OpenWrt `scripts/feeds` automatically initializes Git submodules):
+### 2. 更新并安装（自动拉取全部 Submodule）
 
 ```sh
 ./scripts/feeds update rtl9617c
 ./scripts/feeds install -a -p rtl9617c
 ```
 
-> If your main tree already bundles `package/rtl9617c/{rtl9617c-pon-control,luci-app-rtl9617c-pon}` (for example `lyq1996/rtl9617c-openwrt`), the command above installs the additional packages (`luci-app-rtl9617c-qos`, `rtl9617c-pe-offload`, `luci-app-rtl9617c-pe`, `rtl9617c-wfo`) alongside them. Pass `-f` (`./scripts/feeds install -a -f -p rtl9617c`) if you also want to override the bundled PON packages with this feed's versions.
+> **提示**：如果你的主树已经自带了 `package/rtl9617c/{rtl9617c-pon-control,luci-app-rtl9617c-pon}`，上述命令会自动安装其余所有扩展包；如需用本 Feed 中的最新版本一并覆盖主树内建 PON 包，附加 `-f` 参数即可：`./scripts/feeds install -a -f -p rtl9617c`。
 
-Optional LuCI Overview status patch (adds SoC temperature & TRNG status):
+### 3. 可选：应用 LuCI 系统总览补丁（在首页展示 SoC 温度与硬件熵源）
 
 ```sh
 ./feeds/rtl9617c/apply-luci-patches.sh
 ```
+
+### 4. 编译环境说明
+- **PON OMCI (`rtl9617c-pon-control`) / FTTR (`openwrt-fttr`)**：需要宿主机具备 Rust `cargo` 及 `aarch64-unknown-linux-musl` target（或使用 OpenWrt `staging_dir` 提供的 Rust 工具链）。
+- **Wi-Fi WFO 固件 (`rtl9617c-wfo-firmware`)**：每次构建从源码实时编译 `pe-radio.bin`，需要宿主机具备支持 MIPS32 目标的 `clang`、`ld.lld`、`llvm-objcopy` 及 `python3`。
+- **目标隔离**：所有软件包均限定 `@TARGET_rtl9617c`，不会对其他架构/目标产生任何 Kconfig 警告或依赖污染。
+
+---
+
+## 📄 开源协议与致谢
+
+- 本聚合软件源及所有 `crysister/rtl9617c-*`、`crysister/luci-app-rtl9617c-*` 原创模块均采用 **GNU General Public License v2.0（GPL-2.0）** 开源授权，详见 [LICENSE](LICENSE)。
+- 聚合引用的第三方与上游衍生 FTTR 模块保留其原有开源协议：[`LazuliKao/openwrt-fttr`](https://github.com/LazuliKao/openwrt-fttr)（Rust 用户态 `Apache-2.0` / 内核驱动 `GPL-2.0-only`）与 [`luci-app-rtl9617c-fttr`](https://github.com/crysister/luci-app-rtl9617c-fttr)（基于 `LazuliKao/luci-app-fttr`，遵循 `Apache-2.0`）。
+- 致谢 [lyq1996/rtl9617c-openwrt](https://github.com/lyq1996/rtl9617c-openwrt)、[LazuliKao/openwrt-fttr](https://github.com/LazuliKao/openwrt-fttr)、[georgica/libv90modem](https://github.com/georgica/libv90modem) 以及 OpenWrt / ImmortalWrt 开源社区。
