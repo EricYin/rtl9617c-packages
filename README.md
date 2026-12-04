@@ -4,7 +4,7 @@
 
 **Realtek RTL9617C (Taurus) 开源硬件全栈软件包源（OpenWrt / ImmortalWrt 通用 Feed）**
 
-*10G 全协议 PON · 双核 800 MHz PE 裸机卸载 · 开源 Wi-Fi WFO 硬件加速 · 首包七层 DPI 0% CPU 硬件流控 · FTTR 全光组网 · 原生 ARM64 电话口 & 56k 复古拨号*
+*10G 非对称 PON（10G EPON / XG-PON）· 双核 800 MHz PE 裸机卸载 · 开源 Wi-Fi WFO 硬件加速 · 首包七层 DPI 0% CPU 硬件流控 · FTTR 全光组网 · 原生 ARM64 电话口 & 56k 复古拨号*
 
 **简体中文** | [English](README_EN.md)
 
@@ -19,7 +19,7 @@
 
 ## 🌟 为什么选择 `rtl9617c-packages`？
 
-Realtek **RTL9617C (Taurus)** 是一颗规格极其豪华的光猫路由 SoC：内建四核 ARM64 CPU、10G 全协议 PON MAC、**L2/L3 硬件转发引擎（FE）**、**L2/L3 流量工程（TE / POL1 / POL2 / WRED / 8-VoQ）**、**片上密码引擎**、**两颗 800 MHz Taroko MIPS 协处理器（PE0 / PE1）** 以及 **ZSI 语音总线**。
+Realtek **RTL9617C (Taurus)** 是一颗规格极其豪华的光猫路由 SoC：内建四核 ARM64 CPU、10G PON MAC、**L2/L3 硬件转发引擎（FE）**、**L2/L3 流量工程（TE / POL1 / POL2 / WRED / 8-VoQ）**、**片上密码引擎**、**两颗 800 MHz Taroko MIPS 协处理器（PE0 / PE1）** 以及 **ZSI 语音总线**。
 
 本软件源以**彻底开源、零主树侵入、OpenWrt 与 ImmortalWrt 双平台共用**为设计原则，将芯片里每一寸被原厂闭源系统封存的硬件能力全部解放，并提供统一、现代、高颜值的中英双语 LuCI 控制界面：
 
@@ -36,7 +36,7 @@ Realtek **RTL9617C (Taurus)** 是一颗规格极其豪华的光猫路由 SoC：�
   <tr>
     <td width="50%">
       <img src="docs/images/pon-status.png" alt="ONU 光链路状态与 DDMI 遥测" width="100%" />
-      <p align="center"><b>📡 全协议 PON 光链路 & A2h 光模块 DDMI 遥测</b><br /><sub>10G EPON / GPON / XG(S)-PON 实时状态、收发光功率与硬件熵源</sub></p>
+      <p align="center"><b>📡 10G PON 光链路 & A2h 光模块 DDMI 遥测</b><br /><sub>10G EPON（非对称）/ XG-PON 实时状态、收发光功率与硬件熵源</sub></p>
     </td>
     <td width="50%">
       <img src="docs/images/pe-dashboard.png" alt="双核 800MHz PE 协处理器看板" width="100%" />
@@ -125,7 +125,7 @@ flowchart TB
 ### 📡 光接入与系统控制
 | 模块目录 | 独立子仓库 | 核心卖点与说明 | 协议 |
 | :--- | :--- | :--- | :---: |
-| `rtl9617c-pon-control` | [crysister/rtl9617c-pon-control](https://github.com/crysister/rtl9617c-pon-control) | 原生 C11 + Rust PON 控制套件（`pon-oamd` / `pon-omcid` / `pon-identity` / `pon-status` / `pon-leds`），全协议支持 EPON / 10G EPON / GPON / XG-PON / XGS-PON | GPL-2.0 |
+| `rtl9617c-pon-control` | [crysister/rtl9617c-pon-control](https://github.com/crysister/rtl9617c-pon-control) | 原生 C11 + Rust PON 控制套件（`pon-oamd` / `pon-omcid` / `pon-identity` / `pon-status` / `pon-leds`），支持 10G EPON（非对称）/ XG-PON 认证与业务下发（实际可用协议取决于板载激光头硬件） | GPL-2.0 |
 | `luci-app-rtl9617c-pon` | [crysister/luci-app-rtl9617c-pon](https://github.com/crysister/luci-app-rtl9617c-pon) | ONU 全栈 Web 管理界面：A2h 光功率 DDMI 遥测、LOID/SN 认证、L2/L3 FE 硬件转发透视、TRNG 熵源及 **SoC CPU 6–8 档 OPP 动态调频** | GPL-2.0 |
 
 ### ⚡ 双核 PE 协处理器与 Wi-Fi 硬件卸载

@@ -6,7 +6,7 @@
 
 [简体中文](README.md) | **English**
 
-*10G Multi-Protocol PON · Dual 800 MHz PE Bare-Metal Offload · Open-Source Wi-Fi WFO · First-Packet L7 DPI 0% CPU Hardware SQM · FTTR Optical Control · Native ARM64 FXS Telephony & Retro 56k Dial-Up*
+*10G Asymmetric PON (10G EPON / XG-PON) · Dual 800 MHz PE Bare-Metal Offload · Open-Source Wi-Fi WFO · First-Packet L7 DPI 0% CPU Hardware SQM · FTTR Optical Control · Native ARM64 FXS Telephony & Retro 56k Dial-Up*
 
 [![License: GPL-2.0](https://img.shields.io/badge/License-GPL--2.0-blue.svg)](LICENSE)
 [![Target: RTL9617C](https://img.shields.io/badge/Target-Realtek%20RTL9617C%20(Taurus)-brightgreen.svg)](#supported-devices--main-trees)
@@ -19,7 +19,7 @@
 
 ## 🌟 Why `rtl9617c-packages`?
 
-Realtek **RTL9617C (Taurus)** packs an extraordinary set of hardware engines onto one SoC: a quad-core ARM64 CPU, 10G multi-protocol PON MAC, **L2/L3 Hardware Forwarding Engines (FE)**, **L2/L3 Traffic Engineering (TE / POL1 / POL2 / WRED / 8-VoQ)**, an **on-die Crypto Engine**, **two 800 MHz Taroko MIPS Packet Engines (PE0 / PE1)**, and a **ZSI voice bus**.
+Realtek **RTL9617C (Taurus)** packs an extraordinary set of hardware engines onto one SoC: a quad-core ARM64 CPU, 10G PON MAC, **L2/L3 Hardware Forwarding Engines (FE)**, **L2/L3 Traffic Engineering (TE / POL1 / POL2 / WRED / 8-VoQ)**, an **on-die Crypto Engine**, **two 800 MHz Taroko MIPS Packet Engines (PE0 / PE1)**, and a **ZSI voice bus**.
 
 This feed unlocks every piece of that hardware in **100% open-source, cleanly decoupled packages** shared seamlessly between OpenWrt and ImmortalWrt, paired with a unified modern bilingual (English / Simplified Chinese) LuCI experience:
 
@@ -36,7 +36,7 @@ This feed unlocks every piece of that hardware in **100% open-source, cleanly de
   <tr>
     <td width="50%">
       <img src="docs/images/en/pon-status.png" alt="ONU Live Optical Link & DDMI Telemetry" width="100%" />
-      <p align="center"><b>📡 Multi-Protocol PON & A2h BOSA DDMI Telemetry</b><br /><sub>Live 10G EPON / GPON / XG(S)-PON status, optical power & TRNG entropy</sub></p>
+      <p align="center"><b>📡 10G PON Optical Link & A2h BOSA DDMI Telemetry</b><br /><sub>Live 10G EPON (Asymmetric) / XG-PON status, optical power & TRNG entropy</sub></p>
     </td>
     <td width="50%">
       <img src="docs/images/en/pe-dashboard.png" alt="Dual 800 MHz PE0/PE1 Coprocessor Dashboard" width="100%" />
@@ -125,7 +125,7 @@ All modules are maintained in dedicated standalone repositories linked here as G
 ### 📡 Optical Access & System Control
 | Submodule | Standalone Repository | Key Selling Points | License |
 | :--- | :--- | :--- | :---: |
-| `rtl9617c-pon-control` | [crysister/rtl9617c-pon-control](https://github.com/crysister/rtl9617c-pon-control/blob/main/README_EN.md) | Native C11 + Rust PON control suite (`pon-oamd` / `pon-omcid` / `pon-identity` / `pon-status` / `pon-leds`) supporting EPON, 10G EPON, GPON, XG-PON & XGS-PON | GPL-2.0 |
+| `rtl9617c-pon-control` | [crysister/rtl9617c-pon-control](https://github.com/crysister/rtl9617c-pon-control/blob/main/README_EN.md) | Native C11 + Rust PON control suite (`pon-oamd` / `pon-omcid` / `pon-identity` / `pon-status` / `pon-leds`) for 10G EPON (Asymmetric) / XG-PON registration & provisioning (actual modes depend on onboard laser hardware) | GPL-2.0 |
 | `luci-app-rtl9617c-pon` | [crysister/luci-app-rtl9617c-pon](https://github.com/crysister/luci-app-rtl9617c-pon/blob/main/README_EN.md) | Full-stack ONU Web UI: A2h optical DDMI telemetry, LOID/SN auth, L2/L3 FE offload visibility, TRNG entropy, and **SoC 6–8 step OPP CPU frequency scaling** | GPL-2.0 |
 
 ### ⚡ Dual PE Coprocessors & Wi-Fi Hardware Offload
