@@ -6,8 +6,15 @@ if [ -n "$1" ]; then
 	top="$1"
 elif [ -d "$here/../../feeds/luci" ]; then
 	top="$(cd "$here/../.." && pwd)"
+elif [ -d "$PWD/feeds/luci" ]; then
+	top="$PWD"
 else
-	top="$(git rev-parse --show-toplevel)"
+	top="$(git rev-parse --show-toplevel 2>/dev/null || true)"
+	if [ -z "$top" ] || [ "$top" = "$here" ]; then
+		echo "usage: $0 [/path/to/openwrt-buildroot]" >&2
+		echo "error: could not locate feeds/luci; run from an OpenWrt/ImmortalWrt buildroot or pass its path" >&2
+		exit 1
+	fi
 fi
 luci="$top/feeds/luci"
 
