@@ -5,13 +5,14 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+UCODE_SHA="dcfb42fce160eba72cb351875cf3380d6c00270e"
 BUILD_UCODE=0
 for arg in "$@"; do
 	case "$arg" in
 	--build-ucode) BUILD_UCODE=1 ;;
 	-h|--help)
 		echo "Usage: $0 [--build-ucode]"
-		echo "  --build-ucode  Clone and build host ucode (fs+math) in a temp dir if not on PATH"
+		echo "  --build-ucode  Clone pinned ucode ($UCODE_SHA) and build host ucode (fs+math) if not on PATH"
 		exit 0
 		;;
 	*)
@@ -27,8 +28,10 @@ trap 'rm -rf "$TMPD"' EXIT
 UCODE_BIN="${UCODE_BIN:-$(command -v ucode || true)}"
 UCODE_SO_ARGS=()
 if [ -z "$UCODE_BIN" ] && [ "$BUILD_UCODE" = "1" ]; then
-	echo "=== [0/6] Building host ucode (fs + math) ==="
-	git clone --depth=1 https://github.com/jow-/ucode.git "$TMPD/ucode"
+	echo "=== [0/6] Building pinned host ucode ($UCODE_SHA, fs + math) ==="
+	git init -q "$TMPD/ucode"
+	git -C "$TMPD/ucode" fetch --depth=1 https://github.com/jow-/ucode.git "$UCODE_SHA"
+	git -C "$TMPD/ucode" checkout -q FETCH_HEAD
 	cmake -S "$TMPD/ucode" -B "$TMPD/ucode-build" \
 		-DFS_SUPPORT=ON -DMATH_SUPPORT=ON \
 		-DDEBUG_SUPPORT=OFF -DIO_SUPPORT=OFF -DNETADDR_SUPPORT=OFF \
@@ -49,17 +52,48 @@ gcc -std=gnu11 -O2 -Wall -Wextra -Werror \
 	"$ROOT/rtl9617c-fxs/rtl9617c-fxs/tools/fxs-bridge.c" -lm -o "$TMPD/fxs-bridge"
 echo "fxs-bridge host compile (-Werror): PASS"
 
-echo "=== [2/6] rtl9617c-pon-control: 4 C unit tests (ASan + UBSan) & 25 Rust OMCI tests ==="
+echo "=== [2/6] rtl9617c-pon-control: C unit tests (ASan + UBSan) & Rust OMCI tests ==="
 make -C "$ROOT/rtl9617c-pon-control/tests" check
 CARGO_TARGET_DIR="$TMPD/cargo-pon" cargo test \
 	--manifest-path "$ROOT/rtl9617c-pon-control/omci/Cargo.toml" --locked
 
-echo "=== [3/6] luci-app-rtl9617c-qos (v1 & v2): ucode unit tests ==="
+echo "=== [3/6] ucode unit tests (QoS v1/v2) & full ucode -c compile check across all feed packages ==="
 if [ -n "$UCODE_BIN" ]; then
 	(cd "$ROOT/luci-app-rtl9617c-qos" && \
 		"$UCODE_BIN" "${UCODE_SO_ARGS[@]}" -L "$PWD/root/usr/share/ucode/*.uc" tests/test_qos.uc)
 	(cd "$ROOT/luci-app-rtl9617c-qos-v2" && \
 		"$UCODE_BIN" "${UCODE_SO_ARGS[@]}" -L "$PWD/root/usr/share/ucode/*.uc" tests/test_qos_v2.uc)
+
+	mkdir -p "$TMPD/ucode-stubs"
+	printf 'export function cursor() { return null; }\n' > "$TMPD/ucode-stubs/uci.uc"
+
+	UCODE_L_ARGS=(
+		"${UCODE_SO_ARGS[@]}"
+		-L "$TMPD/ucode-stubs/*.uc"
+		-L "$ROOT/luci-app-rtl9617c-pon/root/usr/share/ucode/*.uc"
+		-L "$ROOT/luci-app-rtl9617c-qos/root/usr/share/ucode/*.uc"
+		-L "$ROOT/luci-app-rtl9617c-qos-v2/root/usr/share/ucode/*.uc"
+		-L "$ROOT/rtl9617c-pe-offload/files/usr/share/ucode/*.uc"
+	)
+
+	uc_count=0
+	while IFS= read -r -d '' f; do
+		if [[ "$f" == */usr/share/ucode/*.uc ]]; then
+			mod="${f#*/usr/share/ucode/}"
+			mod="${mod%.uc}"
+			mod="${mod//\//.}"
+			"$UCODE_BIN" "${UCODE_L_ARGS[@]}" -c -e "import * as _m from '${mod}';"
+			uc_count=$((uc_count + 1))
+		elif [[ "$f" == *.uc ]] || [[ "$f" == */rpcd/ucode/* ]] || head -n 1 "$f" | grep -q '^#!.*ucode'; then
+			"$UCODE_BIN" "${UCODE_L_ARGS[@]}" -c "$f"
+			uc_count=$((uc_count + 1))
+		fi
+	done < <(find "$ROOT" -type f ! -path '*/.git/*' ! -path '*/target/*' -print0 | sort -z)
+	if [ "$uc_count" -lt 20 ]; then
+		echo "FAIL: expected >= 20 ucode files, only checked $uc_count" >&2
+		exit 1
+	fi
+	echo "ucode files syntax-checked with ucode -c: $uc_count (0 errors)"
 else
 	echo "ERROR: ucode not found (set UCODE_BIN=/path/to/ucode or pass --build-ucode)" >&2
 	exit 1
@@ -72,9 +106,9 @@ while IFS= read -r -d '' f; do
 		sh -n "$f"
 		sh_count=$((sh_count + 1))
 	fi
-done < <(find "$ROOT" -maxdepth 6 -type f \
-	! -path '*/.git/*' \
-	\( -name '*.sh' -o -path '*/init.d/*' -o -path '*/hotplug.d/*' -o -path '*/uci-defaults/*' -o -path '*/usr/libexec/*' \) \
+done < <(find "$ROOT" -type f \
+	! -path '*/.git/*' ! -path '*/target/*' \
+	\( -name '*.sh' -o -path '*/init.d/*' -o -path '*/hotplug.d/*' -o -path '*/uci-defaults/*' -o -path '*/usr/libexec/*' -o -path '*/usr/sbin/*' -o -path '*/usr/bin/*' \) \
 	-print0)
 echo "Shell scripts checked with sh -n: $sh_count (0 errors)"
 
@@ -83,18 +117,21 @@ if command -v node >/dev/null 2>&1; then
 	while IFS= read -r -d '' js; do
 		node --check "$js"
 		js_count=$((js_count + 1))
-	done < <(find "$ROOT" -maxdepth 7 -type f -name '*.js' ! -path '*/.git/*' -print0)
+	done < <(find "$ROOT" -type f -name '*.js' ! -path '*/.git/*' ! -path '*/target/*' -print0)
 	echo "JS files checked with node --check: $js_count (0 errors)"
+elif [ "${CI:-}" = "true" ]; then
+	echo "FAIL: node is required in CI to validate JS syntax" >&2
+	exit 1
 else
-	echo "node not installed on host; skipping node --check"
+	echo "node not installed on host; skipping node --check (required in CI)"
 fi
 
-echo "=== [5/6] PO translations (msgfmt -c), JSON validity & LuCI CSS dark-mode guard ==="
+echo "=== [5/6] PO translations (msgfmt -c), JSON validity, LuCI CSS dark-mode guard & full 6-app JS-to-PO parity ==="
 po_count=0
 while IFS= read -r -d '' po; do
 	msgfmt -c -o /dev/null "$po"
 	po_count=$((po_count + 1))
-done < <(find "$ROOT" -maxdepth 5 -type f -name '*.po' ! -path '*/.git/*' -print0)
+done < <(find "$ROOT" -type f -name '*.po' ! -path '*/.git/*' ! -path '*/target/*' -print0)
 echo "PO catalogs validated with msgfmt -c: $po_count (0 errors)"
 
 ROOT="$ROOT" python3 - <<'PY'
@@ -102,8 +139,11 @@ import glob, json, os, re
 
 root = os.environ["ROOT"]
 
-# 1. Validate all JSON files across all submodules
-json_files = [p for p in glob.glob(os.path.join(root, "**", "*.json"), recursive=True) if "/.git/" not in p]
+# 1. Validate all JSON files across all submodules (excluding git & Rust target dirs)
+json_files = [
+    p for p in glob.glob(os.path.join(root, "**", "*.json"), recursive=True)
+    if "/.git/" not in p and "/target/" not in p
+]
 for p in json_files:
     with open(p, encoding="utf-8") as f:
         json.load(f)
@@ -128,14 +168,85 @@ cpu_js = open(os.path.join(root, "luci-app-rtl9617c-pon/htdocs/luci-static/resou
 assert 'not([data-argon-mode="light"])' not in cpu_js, "Regressed dark-mode selector in rtl9617c-cpu.js"
 print(f"LuCI CSS dark-mode & brace checks: {len(css_files)} CSS + rtl9617c-cpu.js PASS")
 
-# 3. Verify FXS JS <-> zh_Hans PO parity
-js = open(os.path.join(root, "rtl9617c-fxs/luci-app-rtl9617c-fxs/htdocs/luci-static/resources/view/rtl9617c-fxs/dashboard.js"), encoding="utf-8").read()
-po = open(os.path.join(root, "rtl9617c-fxs/luci-app-rtl9617c-fxs/po/zh_Hans/rtl9617c-fxs.po"), encoding="utf-8").read()
-js_keys = set(re.findall(r"_\('([^']+)'\)", js))
-po_keys = {k.replace('\\"', '"') for k in re.findall(r'^msgid "((?:[^"\\]|\\.)+)"', po, re.M)}
-missing = sorted(js_keys - po_keys)
-assert not missing, f"Missing FXS zh_Hans PO keys: {missing}"
-print(f"FXS JS-to-PO parity: {len(js_keys)} keys, 0 missing")
+# 3. Verify JS <-> zh_Hans PO parity across ALL 6 LuCI apps (0 missing, 0 duplicate msgids, 0 empty msgstrs)
+def unescape_c_str(s):
+    out, i, n = [], 0, len(s)
+    while i < n:
+        if s[i] == '\\' and i + 1 < n:
+            c = s[i + 1]
+            if c == 'u' and i + 5 < n:
+                out.append(chr(int(s[i + 2:i + 6], 16)))
+                i += 6
+                continue
+            out.append({'n': '\n', 't': '\t', 'r': '\r', '"': '"', "'": "'", '\\': '\\'}.get(c, c))
+            i += 2
+        else:
+            out.append(s[i])
+            i += 1
+    return ''.join(out)
+
+def parse_po(path):
+    entries, dups, empty = {}, [], []
+    cur_id = cur_str = mode = None
+    with open(path, encoding="utf-8") as f:
+        for raw in f:
+            line = raw.strip()
+            if not line or line.startswith('#'):
+                continue
+            if line.startswith('msgid '):
+                if cur_id is not None and cur_id != "":
+                    if cur_id in entries:
+                        dups.append(cur_id)
+                    entries[cur_id] = cur_str
+                    if cur_str == "":
+                        empty.append(cur_id)
+                cur_id = unescape_c_str(line[6:].strip()[1:-1])
+                cur_str = ""
+                mode = 'id'
+            elif line.startswith('msgstr '):
+                cur_str = unescape_c_str(line[7:].strip()[1:-1])
+                mode = 'str'
+            elif line.startswith('"'):
+                val = unescape_c_str(line[1:-1])
+                if mode == 'id':
+                    cur_id += val
+                elif mode == 'str':
+                    cur_str += val
+        if cur_id is not None and cur_id != "":
+            if cur_id in entries:
+                dups.append(cur_id)
+            entries[cur_id] = cur_str
+            if cur_str == "":
+                empty.append(cur_id)
+    return entries, dups, empty
+
+str_re = re.compile(r"(?<![A-Za-z0-9_$])_\(\s*('(?:\\.|[^'\\])*'|\"(?:\\.|[^\"\\])*\")")
+luci_apps = [
+    "luci-app-rtl9617c-pon",
+    "luci-app-rtl9617c-qos",
+    "luci-app-rtl9617c-qos-v2",
+    "luci-app-rtl9617c-pe",
+    "luci-app-fttr",
+    "rtl9617c-fxs/luci-app-rtl9617c-fxs",
+]
+total_js_keys = 0
+for app_rel in luci_apps:
+    app_dir = os.path.join(root, app_rel)
+    js_keys = set()
+    for js_path in glob.glob(os.path.join(app_dir, "htdocs", "**", "*.js"), recursive=True):
+        txt = open(js_path, encoding="utf-8").read()
+        for m in str_re.finditer(txt):
+            js_keys.add(unescape_c_str(m.group(1)[1:-1]))
+    po_files = glob.glob(os.path.join(app_dir, "po", "zh_Hans", "*.po"))
+    assert po_files, f"No zh_Hans PO file found in {app_rel}"
+    for po_path in po_files:
+        entries, dups, empty = parse_po(po_path)
+        missing = sorted(k for k in js_keys if k not in entries)
+        assert not missing, f"{app_rel}: missing zh_Hans PO keys: {missing[:20]}"
+        assert not dups, f"{app_rel}: duplicate PO msgids: {dups[:10]}"
+        assert not empty, f"{app_rel}: empty PO msgstrs: {empty[:10]}"
+    total_js_keys += len(js_keys)
+print(f"LuCI JS-to-PO parity across {len(luci_apps)} apps: {total_js_keys} JS keys, 0 missing/dups/empty")
 PY
 
 echo "=== [6/6] Binary/artifact hygiene ==="
@@ -143,7 +254,7 @@ if [ -e "$ROOT/rtl9617c-pe-offload/firmware/pe-offload.bin" ]; then
 	echo "FAIL: prebuilt rtl9617c-pe-offload/firmware/pe-offload.bin must not be committed!" >&2
 	exit 1
 fi
-bad_bins=$(git -C "$ROOT" submodule --quiet foreach 'git ls-files "*.ko" "*.o" "*.apk" "*.ipk"' || true)
+bad_bins=$(git -C "$ROOT" submodule --quiet foreach 'git ls-files "*.ko" "*.o" "*.apk" "*.ipk" "*.bin" "*.elf" "*.so" "*.a" "*.lmo"')
 if [ -n "$bad_bins" ]; then
 	echo "FAIL: tracked build artifacts found in submodules:" >&2
 	echo "$bad_bins" >&2
