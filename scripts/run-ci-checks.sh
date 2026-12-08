@@ -67,12 +67,22 @@ if [ -n "$UCODE_BIN" ]; then
 	mkdir -p "$TMPD/ucode-stubs"
 	printf 'export function cursor() { return null; }\n' > "$TMPD/ucode-stubs/uci.uc"
 
-	# Isolate ucode -L search paths per top-level package so accidental
+	# Isolate ucode -L search paths per package (nearest parent Makefile, supporting
+	# nested multi-package submodules like rtl9617c-fxs/rtl9617c-fxs/) so accidental
 	# cross-package imports fail CI instead of being masked globally.
 	uc_count=0
 	while IFS= read -r -d '' f; do
 		rel="${f#"$ROOT"/}"
-		pkg_root="$ROOT/${rel%%/*}"
+		pkg_root=""
+		dir="$(dirname "$f")"
+		while [ "$dir" != "$ROOT" ] && [ "$dir" != "/" ]; do
+			if [ -f "$dir/Makefile" ]; then
+				pkg_root="$dir"
+				break
+			fi
+			dir="$(dirname "$dir")"
+		done
+		[ -n "$pkg_root" ] || pkg_root="$ROOT/${rel%%/*}"
 		pkg_l_args=("${UCODE_SO_ARGS[@]}" -L "$TMPD/ucode-stubs/*.uc")
 		[ -d "$pkg_root/root/usr/share/ucode" ] && pkg_l_args+=(-L "$pkg_root/root/usr/share/ucode/*.uc")
 		[ -d "$pkg_root/files/usr/share/ucode" ] && pkg_l_args+=(-L "$pkg_root/files/usr/share/ucode/*.uc")
@@ -99,12 +109,15 @@ sh_count=0
 bash_count=0
 while IFS= read -r -d '' f; do
 	shebang="$(head -n 1 "$f")"
-	if printf '%s\n' "$shebang" | grep -q '^#!/bin/sh'; then
-		sh -n "$f"
-		sh_count=$((sh_count + 1))
-	elif printf '%s\n' "$shebang" | grep -Eq '^#!(/(usr/)?bin/(env[[:space:]]+)?)bash'; then
+	if printf '%s\n' "$shebang" | grep -Eq '^#!(/(usr/)?bin/(env[[:space:]]+)?)bash([[:space:]]|$)'; then
 		bash -n "$f"
 		bash_count=$((bash_count + 1))
+	elif printf '%s\n' "$shebang" | grep -Eq '^#!(/(usr/)?bin/(env[[:space:]]+)?)(sh|ash|dash)([[:space:]]|$)'; then
+		sh -n "$f"
+		sh_count=$((sh_count + 1))
+	elif [[ "$shebang" != '#!'* ]] && { [[ "$f" == *.sh ]] || [[ "$f" == */hotplug.d/* ]]; }; then
+		sh -n "$f"
+		sh_count=$((sh_count + 1))
 	fi
 done < <(find "$ROOT" -type f \
 	! -path '*/.git/*' ! -path '*/target/*' \
@@ -123,12 +136,57 @@ while IFS= read -r -d '' f; do
 	uci_def_count=$((uci_def_count + 1))
 done < <(find "$ROOT" -type f -path '*/uci-defaults/*' ! -path '*/.git/*' ! -path '*/target/*' -print0)
 
-bad_mk_uci="$(grep -rnE '\.uc[[:space:]]+[^#]*/etc/uci-defaults/' "$ROOT"/*/Makefile "$ROOT"/*/*/Makefile 2>/dev/null || true)"
-if [ -n "$bad_mk_uci" ]; then
-	echo "FAIL: Makefile installs a .uc file directly into /etc/uci-defaults/ (use a #!/bin/sh wrapper):" >&2
-	echo "$bad_mk_uci" >&2
-	exit 1
-fi
+ROOT="$ROOT" python3 - <<'PY'
+import glob, os, re, sys
+
+root = os.environ["ROOT"]
+errors = []
+for mk in sorted(glob.glob(os.path.join(root, "**", "Makefile"), recursive=True)):
+    if "/.git/" in mk or "/target/" in mk:
+        continue
+    raw_lines = open(mk, encoding="utf-8", errors="replace").read().splitlines()
+    logical = []
+    buf = ""
+    start_ln = 1
+    for idx, line in enumerate(raw_lines, 1):
+        if not buf:
+            start_ln = idx
+        if line.rstrip().endswith("\\"):
+            buf += line.rstrip()[:-1] + " "
+        else:
+            logical.append((start_ln, buf + line))
+            buf = ""
+    if buf:
+        logical.append((start_ln, buf))
+
+    mk_dir = os.path.dirname(mk)
+    rel_mk = os.path.relpath(mk, root)
+    for ln, stmt in logical:
+        code = stmt.split("#", 1)[0]
+        if "/etc/uci-defaults/" not in code:
+            continue
+        if re.search(r"\.uc(?:\s|$)", code):
+            errors.append(f"{rel_mk}:{ln}: installs a .uc file into /etc/uci-defaults/: {code.strip()}")
+            continue
+        m = re.search(r"(?:INSTALL_BIN|INSTALL_DATA|cp(?:\s+-[a-zA-Z]+)*)\s+(\S+)\s+\S*/etc/uci-defaults/", code)
+        if m:
+            src_tok = m.group(1)
+            cand = src_tok
+            for prefix in ("$(PKG_BUILD_DIR)/", "$(CURDIR)/", "./"):
+                if cand.startswith(prefix):
+                    cand = cand[len(prefix):]
+            if not cand.startswith("$") and not cand.startswith("/"):
+                src_path = os.path.join(mk_dir, cand)
+                if os.path.isfile(src_path):
+                    first = open(src_path, encoding="utf-8", errors="replace").readline()
+                    if not first.startswith("#!/bin/sh"):
+                        errors.append(f"{rel_mk}:{ln}: uci-defaults source {cand} does not start with #!/bin/sh")
+if errors:
+    print("FAIL: Makefile uci-defaults /bin/sh gate:", file=sys.stderr)
+    for e in errors:
+        print("  " + e, file=sys.stderr)
+    sys.exit(1)
+PY
 echo "Shell scripts checked: sh=$sh_count, bash=$bash_count, uci-defaults=$uci_def_count (0 errors)"
 
 if command -v node >/dev/null 2>&1; then
@@ -217,7 +275,10 @@ def parse_po(path):
                 if 'fuzzy' in flags:
                     pending_fuzzy = True
                 continue
-            if not line or line.startswith('#'):
+            if not line or line.startswith('#~'):
+                pending_fuzzy = False
+                continue
+            if line.startswith('#'):
                 continue
             if line.startswith('msgid '):
                 if cur_id is not None and cur_id != "":
