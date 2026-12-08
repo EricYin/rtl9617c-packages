@@ -76,7 +76,7 @@ if [ -n "$UCODE_BIN" ]; then
 		pkg_root=""
 		dir="$(dirname "$f")"
 		while [ "$dir" != "$ROOT" ] && [ "$dir" != "/" ]; do
-			if [ -f "$dir/Makefile" ]; then
+			if [ -f "$dir/Makefile" ] && grep -qE 'BuildPackage|luci\.mk|rules\.mk' "$dir/Makefile"; then
 				pkg_root="$dir"
 				break
 			fi
@@ -109,13 +109,13 @@ sh_count=0
 bash_count=0
 while IFS= read -r -d '' f; do
 	shebang="$(head -n 1 "$f")"
-	if printf '%s\n' "$shebang" | grep -Eq '^#!(/(usr/)?bin/(env[[:space:]]+)?)bash([[:space:]]|$)'; then
+	if printf '%s\n' "$shebang" | grep -Eq '^#![[:space:]]*(/(usr/)?bin/(env[[:space:]]+)?)bash([[:space:]]|$)'; then
 		bash -n "$f"
 		bash_count=$((bash_count + 1))
-	elif printf '%s\n' "$shebang" | grep -Eq '^#!(/(usr/)?bin/(env[[:space:]]+)?)(sh|ash|dash)([[:space:]]|$)'; then
+	elif printf '%s\n' "$shebang" | grep -Eq '^#![[:space:]]*(/(usr/)?bin/(env[[:space:]]+)?)(sh|ash|dash)([[:space:]]|$)'; then
 		sh -n "$f"
 		sh_count=$((sh_count + 1))
-	elif [[ "$shebang" != '#!'* ]] && { [[ "$f" == *.sh ]] || [[ "$f" == */hotplug.d/* ]]; }; then
+	elif [[ "$shebang" != '#!'* ]] && { [[ "$f" == *.sh ]] || [[ "$f" == *.init ]] || [[ "$f" == */init.d/* ]] || [[ "$f" == */hotplug.d/* ]]; }; then
 		sh -n "$f"
 		sh_count=$((sh_count + 1))
 	fi
@@ -141,6 +141,7 @@ import glob, os, re, sys
 
 root = os.environ["ROOT"]
 errors = []
+checked = 0
 for mk in sorted(glob.glob(os.path.join(root, "**", "Makefile"), recursive=True)):
     if "/.git/" in mk or "/target/" in mk:
         continue
@@ -162,13 +163,17 @@ for mk in sorted(glob.glob(os.path.join(root, "**", "Makefile"), recursive=True)
     mk_dir = os.path.dirname(mk)
     rel_mk = os.path.relpath(mk, root)
     for ln, stmt in logical:
-        code = stmt.split("#", 1)[0]
-        if "/etc/uci-defaults/" not in code:
+        # Preserve '#' inside recipe lines (starts with tab) while stripping Make comments.
+        code = stmt if stmt.startswith("\t") else stmt.split("#", 1)[0]
+        if "/etc/uci-defaults" not in code:
             continue
-        if re.search(r"\.uc(?:\s|$)", code):
+        if re.search(r"\.uc(?:[\"'\s]|$)", code):
             errors.append(f"{rel_mk}:{ln}: installs a .uc file into /etc/uci-defaults/: {code.strip()}")
             continue
-        m = re.search(r"(?:INSTALL_BIN|INSTALL_DATA|cp(?:\s+-[a-zA-Z]+)*)\s+(\S+)\s+\S*/etc/uci-defaults/", code)
+        m = re.search(
+            r"(?:\$\((?:INSTALL_BIN|INSTALL_DATA|INSTALL_CONF|CP)\)|\$\{(?:INSTALL_BIN|INSTALL_DATA|INSTALL_CONF|CP)\}|install(?:\s+-[a-zA-Z0-9]+)*|cp(?:\s+-[a-zA-Z]+)*)\s+[\"']?(\S+?)[\"']?\s+\S*/etc/uci-defaults(?:/|\s|$)",
+            code,
+        )
         if m:
             src_tok = m.group(1)
             cand = src_tok
@@ -176,16 +181,23 @@ for mk in sorted(glob.glob(os.path.join(root, "**", "Makefile"), recursive=True)
                 if cand.startswith(prefix):
                     cand = cand[len(prefix):]
             if not cand.startswith("$") and not cand.startswith("/"):
-                src_path = os.path.join(mk_dir, cand)
-                if os.path.isfile(src_path):
+                full_pat = os.path.join(mk_dir, cand)
+                paths = sorted(glob.glob(full_pat)) if any(ch in cand for ch in "*?[") else ([full_pat] if os.path.isfile(full_pat) else [])
+                for src_path in paths:
+                    if not os.path.isfile(src_path):
+                        continue
+                    checked += 1
                     first = open(src_path, encoding="utf-8", errors="replace").readline()
                     if not first.startswith("#!/bin/sh"):
-                        errors.append(f"{rel_mk}:{ln}: uci-defaults source {cand} does not start with #!/bin/sh")
+                        errors.append(f"{rel_mk}:{ln}: uci-defaults source {os.path.relpath(src_path, mk_dir)} does not start with #!/bin/sh")
+if checked < 2:
+    errors.append(f"expected >= 2 Makefile uci-defaults source checks, only matched {checked}")
 if errors:
     print("FAIL: Makefile uci-defaults /bin/sh gate:", file=sys.stderr)
     for e in errors:
         print("  " + e, file=sys.stderr)
     sys.exit(1)
+print(f"Makefile uci-defaults /bin/sh gate: {checked} source installs verified (0 errors)")
 PY
 echo "Shell scripts checked: sh=$sh_count, bash=$bash_count, uci-defaults=$uci_def_count (0 errors)"
 
@@ -243,6 +255,7 @@ for rel in css_files:
     assert 'html[data-vt-look-theme]:not([data-darkmode="false"])' in s, f"Missing Vantage guard in {rel}"
 cpu_js = open(os.path.join(root, "luci-app-rtl9617c-pon/htdocs/luci-static/resources/view/system/rtl9617c-cpu.js"), encoding="utf-8").read()
 assert 'not([data-argon-mode="light"])' not in cpu_js, "Regressed dark-mode selector in rtl9617c-cpu.js"
+assert 'html[data-vt-look-theme]:not([data-darkmode="false"])' in cpu_js, "Missing Vantage guard in rtl9617c-cpu.js"
 print(f"LuCI CSS dark-mode & brace checks: {len(css_files)} CSS + rtl9617c-cpu.js PASS")
 
 # 3. Verify JS <-> zh_Hans PO parity across ALL 6 LuCI apps (0 missing, 0 duplicate msgids, 0 empty msgstrs)
@@ -275,7 +288,9 @@ def parse_po(path):
                 if 'fuzzy' in flags:
                     pending_fuzzy = True
                 continue
-            if not line or line.startswith('#~'):
+            if not line:
+                continue
+            if line.startswith('#~'):
                 pending_fuzzy = False
                 continue
             if line.startswith('#'):
