@@ -30,7 +30,7 @@ UCODE_SO_ARGS=()
 if [ -z "$UCODE_BIN" ] && [ "$BUILD_UCODE" = "1" ]; then
 	echo "=== [0/6] Building pinned host ucode ($UCODE_SHA, fs + math) ==="
 	git init -q "$TMPD/ucode"
-	git -C "$TMPD/ucode" fetch --depth=1 https://github.com/jow-/ucode.git "$UCODE_SHA"
+	git -C "$TMPD/ucode" fetch --depth=1 https://github.com/ucode-lang/ucode.git "$UCODE_SHA"
 	git -C "$TMPD/ucode" checkout -q FETCH_HEAD
 	cmake -S "$TMPD/ucode" -B "$TMPD/ucode-build" \
 		-DFS_SUPPORT=ON -DMATH_SUPPORT=ON \
@@ -67,22 +67,20 @@ if [ -n "$UCODE_BIN" ]; then
 	mkdir -p "$TMPD/ucode-stubs"
 	printf 'export function cursor() { return null; }\n' > "$TMPD/ucode-stubs/uci.uc"
 
-	UCODE_L_ARGS=(
-		"${UCODE_SO_ARGS[@]}"
-		-L "$TMPD/ucode-stubs/*.uc"
-		-L "$ROOT/luci-app-rtl9617c-pon/root/usr/share/ucode/*.uc"
-		-L "$ROOT/luci-app-rtl9617c-qos/root/usr/share/ucode/*.uc"
-		-L "$ROOT/luci-app-rtl9617c-qos-v2/root/usr/share/ucode/*.uc"
-		-L "$ROOT/rtl9617c-pe-offload/files/usr/share/ucode/*.uc"
-	)
-
+	# Isolate ucode -L search paths per top-level package so accidental
+	# cross-package imports fail CI instead of being masked globally.
 	uc_count=0
 	while IFS= read -r -d '' f; do
+		rel="${f#"$ROOT"/}"
+		pkg_root="$ROOT/${rel%%/*}"
+		pkg_l_args=("${UCODE_SO_ARGS[@]}" -L "$TMPD/ucode-stubs/*.uc")
+		[ -d "$pkg_root/root/usr/share/ucode" ] && pkg_l_args+=(-L "$pkg_root/root/usr/share/ucode/*.uc")
+		[ -d "$pkg_root/files/usr/share/ucode" ] && pkg_l_args+=(-L "$pkg_root/files/usr/share/ucode/*.uc")
 		if [[ "$f" == */usr/share/ucode/*.uc ]]; then
-			"$UCODE_BIN" "${UCODE_L_ARGS[@]}" -cmodule -o "$TMPD/uc.out" "$f"
+			"$UCODE_BIN" "${pkg_l_args[@]}" -cmodule -o "$TMPD/uc.out" "$f"
 			uc_count=$((uc_count + 1))
 		elif [[ "$f" == *.uc ]] || [[ "$f" == */rpcd/ucode/* ]] || head -n 1 "$f" | grep -q '^#!.*ucode'; then
-			"$UCODE_BIN" "${UCODE_L_ARGS[@]}" -c -o "$TMPD/uc.out" "$f"
+			"$UCODE_BIN" "${pkg_l_args[@]}" -c -o "$TMPD/uc.out" "$f"
 			uc_count=$((uc_count + 1))
 		fi
 	done < <(find "$ROOT" -type f ! -path '*/.git/*' ! -path '*/target/*' -print0 | sort -z)
@@ -90,24 +88,48 @@ if [ -n "$UCODE_BIN" ]; then
 		echo "FAIL: expected >= 20 ucode files, only checked $uc_count" >&2
 		exit 1
 	fi
-	echo "ucode files syntax-checked with ucode -c: $uc_count (0 errors)"
+	echo "ucode files syntax-checked with per-package -L isolation: $uc_count (0 errors)"
 else
 	echo "ERROR: ucode not found (set UCODE_BIN=/path/to/ucode or pass --build-ucode)" >&2
 	exit 1
 fi
 
-echo "=== [4/6] Shell scripts (sh -n) & LuCI JS syntax (node --check) ==="
+echo "=== [4/6] Shell scripts (sh -n / bash -n), uci-defaults /bin/sh gate & LuCI JS syntax (node --check) ==="
 sh_count=0
+bash_count=0
 while IFS= read -r -d '' f; do
-	if head -n 1 "$f" | grep -q '^#!/bin/sh'; then
+	shebang="$(head -n 1 "$f")"
+	if printf '%s\n' "$shebang" | grep -q '^#!/bin/sh'; then
 		sh -n "$f"
 		sh_count=$((sh_count + 1))
+	elif printf '%s\n' "$shebang" | grep -Eq '^#!(/(usr/)?bin/(env[[:space:]]+)?)bash'; then
+		bash -n "$f"
+		bash_count=$((bash_count + 1))
 	fi
 done < <(find "$ROOT" -type f \
 	! -path '*/.git/*' ! -path '*/target/*' \
-	\( -name '*.sh' -o -path '*/init.d/*' -o -path '*/hotplug.d/*' -o -path '*/uci-defaults/*' -o -path '*/usr/libexec/*' -o -path '*/usr/sbin/*' -o -path '*/usr/bin/*' \) \
+	\( -name '*.sh' -o -name '*.init' -o -path '*/init.d/*' -o -path '*/hotplug.d/*' -o -path '*/uci-defaults/*' -o -path '*/usr/libexec/*' -o -path '*/usr/sbin/*' -o -path '*/usr/bin/*' \) \
 	-print0)
-echo "Shell scripts checked with sh -n: $sh_count (0 errors)"
+
+# OpenWrt's /etc/init.d/boot executes /etc/uci-defaults/* via `( . "./$file" )`
+# inside /bin/sh, so non-POSIX/ucode files fail silently and never get removed.
+uci_def_count=0
+while IFS= read -r -d '' f; do
+	if ! head -n 1 "$f" | grep -q '^#!/bin/sh'; then
+		echo "FAIL: uci-defaults script must start with #!/bin/sh: ${f#"$ROOT"/}" >&2
+		exit 1
+	fi
+	sh -n "$f"
+	uci_def_count=$((uci_def_count + 1))
+done < <(find "$ROOT" -type f -path '*/uci-defaults/*' ! -path '*/.git/*' ! -path '*/target/*' -print0)
+
+bad_mk_uci="$(grep -rnE '\.uc[[:space:]]+[^#]*/etc/uci-defaults/' "$ROOT"/*/Makefile "$ROOT"/*/*/Makefile 2>/dev/null || true)"
+if [ -n "$bad_mk_uci" ]; then
+	echo "FAIL: Makefile installs a .uc file directly into /etc/uci-defaults/ (use a #!/bin/sh wrapper):" >&2
+	echo "$bad_mk_uci" >&2
+	exit 1
+fi
+echo "Shell scripts checked: sh=$sh_count, bash=$bash_count, uci-defaults=$uci_def_count (0 errors)"
 
 if command -v node >/dev/null 2>&1; then
 	js_count=0
@@ -183,11 +205,18 @@ def unescape_c_str(s):
     return ''.join(out)
 
 def parse_po(path):
-    entries, dups, empty = {}, [], []
+    entries, dups, empty, fuzzy = {}, [], [], []
     cur_id = cur_str = mode = None
+    cur_fuzzy = False
+    pending_fuzzy = False
     with open(path, encoding="utf-8") as f:
         for raw in f:
             line = raw.strip()
+            if line.startswith('#,'):
+                flags = [tok.strip() for tok in line[2:].split(',')]
+                if 'fuzzy' in flags:
+                    pending_fuzzy = True
+                continue
             if not line or line.startswith('#'):
                 continue
             if line.startswith('msgid '):
@@ -197,8 +226,12 @@ def parse_po(path):
                     entries[cur_id] = cur_str
                     if cur_str == "":
                         empty.append(cur_id)
+                    if cur_fuzzy:
+                        fuzzy.append(cur_id)
                 cur_id = unescape_c_str(line[6:].strip()[1:-1])
                 cur_str = ""
+                cur_fuzzy = pending_fuzzy
+                pending_fuzzy = False
                 mode = 'id'
             elif line.startswith('msgstr '):
                 cur_str = unescape_c_str(line[7:].strip()[1:-1])
@@ -215,7 +248,9 @@ def parse_po(path):
             entries[cur_id] = cur_str
             if cur_str == "":
                 empty.append(cur_id)
-    return entries, dups, empty
+            if cur_fuzzy:
+                fuzzy.append(cur_id)
+    return entries, dups, empty, fuzzy
 
 str_re = re.compile(r"(?<![A-Za-z0-9_$])_\(\s*('(?:\\.|[^'\\])*'|\"(?:\\.|[^\"\\])*\")")
 luci_apps = [
@@ -227,6 +262,7 @@ luci_apps = [
     "rtl9617c-fxs/luci-app-rtl9617c-fxs",
 ]
 total_js_keys = 0
+total_menu_titles = 0
 for app_rel in luci_apps:
     app_dir = os.path.join(root, app_rel)
     js_keys = set()
@@ -234,16 +270,24 @@ for app_rel in luci_apps:
         txt = open(js_path, encoding="utf-8").read()
         for m in str_re.finditer(txt):
             js_keys.add(unescape_c_str(m.group(1)[1:-1]))
+    menu_titles = set()
+    for mp in glob.glob(os.path.join(app_dir, "**", "menu.d", "*.json"), recursive=True):
+        menu_data = json.load(open(mp, encoding="utf-8"))
+        for v in menu_data.values():
+            if isinstance(v, dict) and "title" in v:
+                menu_titles.add(v["title"])
     po_files = glob.glob(os.path.join(app_dir, "po", "zh_Hans", "*.po"))
     assert po_files, f"No zh_Hans PO file found in {app_rel}"
     for po_path in po_files:
-        entries, dups, empty = parse_po(po_path)
-        missing = sorted(k for k in js_keys if k not in entries)
-        assert not missing, f"{app_rel}: missing zh_Hans PO keys: {missing[:20]}"
+        entries, dups, empty, fuzzy = parse_po(po_path)
+        missing = sorted(k for k in (js_keys | menu_titles) if k not in entries)
+        assert not missing, f"{app_rel}: missing zh_Hans PO keys/menu titles: {missing[:20]}"
         assert not dups, f"{app_rel}: duplicate PO msgids: {dups[:10]}"
         assert not empty, f"{app_rel}: empty PO msgstrs: {empty[:10]}"
+        assert not fuzzy, f"{app_rel}: fuzzy PO entries: {fuzzy[:10]}"
     total_js_keys += len(js_keys)
-print(f"LuCI JS-to-PO parity across {len(luci_apps)} apps: {total_js_keys} JS keys, 0 missing/dups/empty")
+    total_menu_titles += len(menu_titles)
+print(f"LuCI JS+menu-to-PO parity across {len(luci_apps)} apps: {total_js_keys} JS keys + {total_menu_titles} menu titles, 0 missing/dups/empty/fuzzy")
 PY
 
 echo "=== [6/6] Binary/artifact hygiene ==="
