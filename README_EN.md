@@ -138,8 +138,8 @@ All modules are maintained in dedicated standalone repositories linked here as G
 ### 🚀 Hardware SQM, First-Packet DPI Audit & Silicon Acceleration
 | Submodule | Standalone Repository | Key Selling Points | License |
 | :--- | :--- | :--- | :---: |
-| `luci-app-rtl9617c-qos-v2` | [crysister/luci-app-rtl9617c-qos-v2](https://github.com/crysister/luci-app-rtl9617c-qos-v2/blob/main/README_EN.md) | **(Recommended Flagship)** Out-of-tree `kmod-rtl9617c-dpi` first-packet L7 DPI + 8-VoQ hot tuning + HW TBF/ETS cascade + **POL2 App/Domain hardware limiting** + **64-slot POL2 Hardware Behavior Audit** + Offload / VPN Crypto / DoS / Mirror (`CONFLICTS` with v1) | GPL-2.0 |
-| `luci-app-rtl9617c-qos` | [crysister/luci-app-rtl9617c-qos](https://github.com/crysister/luci-app-rtl9617c-qos/blob/main/README_EN.md) | **(Lightweight Classic v1)** Zero extra DPI kmod; pure `nftables` + 32-host MAC hardware limiting, port shaping, DMA LSO / RSS / VPN offload & read-only crypto status / DoS / Mirror (`CONFLICTS` with v2) | GPL-2.0 |
+| `luci-app-rtl9617c-qos-v2` | [crysister/luci-app-rtl9617c-qos-v2](https://github.com/crysister/luci-app-rtl9617c-qos-v2/blob/main/README_EN.md) | **(Recommended Flagship, Optional DPI)** Optional `kmod-rtl9617c-dpi` first-packet L7 DPI (disable `WITH_DPI` for zero-DPI pure hardware mode) + 8-VoQ hot tuning + HW TBF/ETS cascade + **POL2 App/Domain hardware limiting** + **64-slot POL2 Hardware Behavior Audit** + Offload / VPN Crypto / DoS / Mirror (`CONFLICTS` with v1) | GPL-2.0 |
+| `luci-app-rtl9617c-qos` | [crysister/luci-app-rtl9617c-qos](https://github.com/crysister/luci-app-rtl9617c-qos/blob/main/README_EN.md) | **(Legacy Classic v1 · Deprecated / Maintenance-Only)** Superseded by `qos-v2` with `WITH_DPI=n`; kept only for legacy `.config` compatibility (`CONFLICTS` with v2) | GPL-2.0 |
 
 ### 🔆 FTTR Optical Networking (Tianyi TYFZA1)
 | Submodule | Standalone Repository | Key Selling Points | License |

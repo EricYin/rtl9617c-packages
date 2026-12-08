@@ -1,0 +1,21 @@
+name: Feed CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install host CI tools (cmake, libjson-c-dev, gettext)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq cmake libjson-c-dev gettext
+
+      - name: Run full rtl9617c-packages test & static hygiene suite
+        run: ./scripts/run-ci-checks.sh --build-ucode
