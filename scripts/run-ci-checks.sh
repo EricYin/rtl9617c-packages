@@ -42,8 +42,9 @@ if [ -z "$UCODE_BIN" ] && [ "$BUILD_UCODE" = "1" ]; then
 	UCODE_SO_ARGS=(-L "$TMPD/ucode-build/*.so")
 fi
 
-echo "=== [1/6] rtl9617c-fxs: H.248 C11 unit tests (ASan + UBSan) & host -Werror compile ==="
+echo "=== [1/6] rtl9617c-fxs: H.248 & V.90 HTTP C11 unit tests (ASan + UBSan) & host -Werror compile ==="
 make -C "$ROOT/rtl9617c-fxs/rtl9617c-fxs-h248/tests" check
+make -C "$ROOT/rtl9617c-fxs/rtl9617c-fxs-v90d/tests" check
 gcc -std=gnu11 -O2 -Wall -Wextra -Werror \
 	"$ROOT/rtl9617c-fxs/rtl9617c-fxs/tools/fxs-bridge.c" -lm -o "$TMPD/fxs-bridge"
 echo "fxs-bridge host compile (-Werror): PASS"
