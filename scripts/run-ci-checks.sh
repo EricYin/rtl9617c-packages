@@ -79,13 +79,10 @@ if [ -n "$UCODE_BIN" ]; then
 	uc_count=0
 	while IFS= read -r -d '' f; do
 		if [[ "$f" == */usr/share/ucode/*.uc ]]; then
-			mod="${f#*/usr/share/ucode/}"
-			mod="${mod%.uc}"
-			mod="${mod//\//.}"
-			"$UCODE_BIN" "${UCODE_L_ARGS[@]}" -c -e "import * as _m from '${mod}';"
+			"$UCODE_BIN" "${UCODE_L_ARGS[@]}" -cmodule -o "$TMPD/uc.out" "$f"
 			uc_count=$((uc_count + 1))
 		elif [[ "$f" == *.uc ]] || [[ "$f" == */rpcd/ucode/* ]] || head -n 1 "$f" | grep -q '^#!.*ucode'; then
-			"$UCODE_BIN" "${UCODE_L_ARGS[@]}" -c "$f"
+			"$UCODE_BIN" "${UCODE_L_ARGS[@]}" -c -o "$TMPD/uc.out" "$f"
 			uc_count=$((uc_count + 1))
 		fi
 	done < <(find "$ROOT" -type f ! -path '*/.git/*' ! -path '*/target/*' -print0 | sort -z)
@@ -254,10 +251,12 @@ if [ -e "$ROOT/rtl9617c-pe-offload/firmware/pe-offload.bin" ]; then
 	echo "FAIL: prebuilt rtl9617c-pe-offload/firmware/pe-offload.bin must not be committed!" >&2
 	exit 1
 fi
-bad_bins=$(git -C "$ROOT" submodule --quiet foreach 'git ls-files "*.ko" "*.o" "*.apk" "*.ipk" "*.bin" "*.elf" "*.so" "*.a" "*.lmo"')
-if [ -n "$bad_bins" ]; then
-	echo "FAIL: tracked build artifacts found in submodules:" >&2
-	echo "$bad_bins" >&2
+bad_bins_root=$(git -C "$ROOT" ls-files "*.ko" "*.o" "*.apk" "*.ipk" "*.bin" "*.elf" "*.so" "*.a" "*.lmo" "*.out")
+bad_bins_sub=$(git -C "$ROOT" submodule --quiet foreach 'git ls-files "*.ko" "*.o" "*.apk" "*.ipk" "*.bin" "*.elf" "*.so" "*.a" "*.lmo" "*.out"')
+if [ -n "$bad_bins_root" ] || [ -n "$bad_bins_sub" ]; then
+	echo "FAIL: tracked build artifacts found:" >&2
+	[ -n "$bad_bins_root" ] && echo "$bad_bins_root" >&2
+	[ -n "$bad_bins_sub" ] && echo "$bad_bins_sub" >&2
 	exit 1
 fi
 echo "Binary/artifact hygiene: PASS"
