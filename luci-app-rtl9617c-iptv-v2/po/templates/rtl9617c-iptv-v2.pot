@@ -1,0 +1,1191 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: luci-app-rtl9617c-iptv-v2 2.1.0\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "(empty — Option 60 disabled)"
+msgstr ""
+
+msgid "-- Or Pick Saved Channel --"
+msgstr ""
+
+msgid "-- Pick Active LAN Device (Auto-fills IP, MAC & LDPID) --"
+msgstr ""
+
+msgid "0% ARM CPU hardware 1-to-N UDP/RTP offload"
+msgstr ""
+
+msgid "0% CPU"
+msgstr ""
+
+msgid "1-to-N multicast-to-unicast packet rewrite on 800 MHz Taroko MIPS-I PE with RFC 1624 checksum update and optional 12-byte RTP header strip."
+msgstr ""
+
+msgid "4K Stable (4 MiB Ring / 512 KiB Precache)"
+msgstr ""
+
+msgid "ASCII Vendor ID (e.g. CTCIPTV / CUIPTV)"
+msgstr ""
+
+msgid "ASIC MCE Replication"
+msgstr ""
+
+msgid "Accepts raw hex bytes with optional 0x3c: prefix or colon separators."
+msgstr ""
+
+msgid "Account Auth Template (Plain / MD5 / TLV)"
+msgstr ""
+
+msgid "Actions"
+msgstr ""
+
+msgid "Active PE 0-CPU Hardware M2U Rules"
+msgstr ""
+
+msgid "Active Steers"
+msgstr ""
+
+msgid "Active · 0% CPU"
+msgstr ""
+
+msgid "Add & Program Rule"
+msgstr ""
+
+msgid "Add Channel"
+msgstr ""
+
+msgid "Add Hardware M2U Fan-Out Rule (Max 16)"
+msgstr ""
+
+msgid "Aggregate Throughput"
+msgstr ""
+
+msgid "All LAN ports remain in br-lan; no IPTV bridge, proxy, or PE M2U rules active."
+msgstr ""
+
+msgid "All settings remain synchronized with RTL9617C hardware multicast (mcast_hw) and IPTV v1."
+msgstr ""
+
+msgid "All-in-One L3 Fusion"
+msgstr ""
+
+msgid "Any"
+msgstr ""
+
+msgid "Apply Configuration"
+msgstr ""
+
+msgid "Apply Engine Settings"
+msgstr ""
+
+msgid "Applying IPTV v2 will automatically disable QoS v2 WAN idle multicast drop so IPTV multicast streams can enter cleanly."
+msgstr ""
+
+msgid "Applying..."
+msgstr ""
+
+msgid "Auth Payload Template"
+msgstr ""
+
+msgid "Auth Vendor Prefix"
+msgstr ""
+
+msgid "Auth/IGMP"
+msgstr ""
+
+msgid "Auto (Kernel Default)"
+msgstr ""
+
+msgid "Auto (OS Scheduler)"
+msgstr ""
+
+msgid "Auto IGMP Uplink Joiner"
+msgstr ""
+
+msgid "Auto L3FE Re-inject (LDPID 25 / 0x19)"
+msgstr ""
+
+msgid "Auto-Program L3FE CLS TCAM (WAN Slots 80-95)"
+msgstr ""
+
+msgid "Auto-build Option 61 from MAC (01+MAC)"
+msgstr ""
+
+msgid "Automatically opened inbound from iptv zone in fw4."
+msgstr ""
+
+msgid "Binary TLV (Vendor + User + MD5(user+pass))"
+msgstr ""
+
+msgid "Binary TLV (Vendor + User + Pass)"
+msgstr ""
+
+msgid "Bind LAN Interface Only (Recommended Security Guard)"
+msgstr ""
+
+msgid "Bitrate"
+msgstr ""
+
+msgid "Bridge Multicast Querier"
+msgstr ""
+
+msgid "Bridge PON IPTV VLAN(s) directly to selected LAN port(s) for operator STBs requiring ISP DHCP/auth passthrough."
+msgstr ""
+
+msgid "Buffer & Precache Profile"
+msgstr ""
+
+msgid "Built-in"
+msgstr ""
+
+msgid "Built-in C11 Hub · FCC + RTSP + TS Precache"
+msgstr ""
+
+msgid "Built-in · Recommended"
+msgstr ""
+
+msgid "Bytes"
+msgstr ""
+
+msgid "CLS Slot"
+msgstr ""
+
+msgid "CPU Core Affinity Mask"
+msgstr ""
+
+msgid "Carry Internet (untagged) and IPTV (802.1Q tagged VLAN) over one Ethernet cable to a smart switch or VLAN-aware router."
+msgstr ""
+
+msgid "Category"
+msgstr ""
+
+msgid "Channel Group"
+msgstr ""
+
+msgid "Channel HTTP URL copied"
+msgstr ""
+
+msgid "Channel Name"
+msgstr ""
+
+msgid "Channel added."
+msgstr ""
+
+msgid "China Mobile (VLAN 42 · DHCP)"
+msgstr ""
+
+msgid "China Telecom (VLAN 43 · Static)"
+msgstr ""
+
+msgid "China Telecom Dual-VLAN (45 + 51 · Opt60/121)"
+msgstr ""
+
+msgid "China Unicom (VLAN 3964 · Opt60/121)"
+msgstr ""
+
+msgid "Choose how your ONT handles ISP IPTV VLANs. In All-in-One L3 Fusion mode, configure HTTP Unicast Proxy and PE 0-CPU M2U in the next tabs."
+msgstr ""
+
+msgid "Classic"
+msgstr ""
+
+msgid "Classic OpenWrt UDP/RTP-to-HTTP relay (/rtp/ & /udp/) compatible with legacy playlists and players."
+msgstr ""
+
+msgid "Client IP"
+msgstr ""
+
+msgid "Clients"
+msgstr ""
+
+msgid "Clone STB MAC Address (Optional)"
+msgstr ""
+
+msgid "Clone operator STB MAC on the IPTV VLAN when ISP binds DHCP/FCC to MAC."
+msgstr ""
+
+msgid "Configure in Tab 2"
+msgstr ""
+
+msgid "Configure in Tab 3"
+msgstr ""
+
+msgid "Configured"
+msgstr ""
+
+msgid "Convert any ISP multicast address (rtp:// or udp://) into a LAN HTTP unicast stream URL with optional Telecom/Unicom FCC fast-zap server."
+msgstr ""
+
+msgid "Converts ISP multicast RTP/UDP streams into reliable HTTP unicast streams ideal for Wi-Fi, Smart TVs, phones, and Apple TV."
+msgstr ""
+
+msgid "Copied to clipboard"
+msgstr ""
+
+msgid "Copy"
+msgstr ""
+
+msgid "Copy Alias"
+msgstr ""
+
+msgid "Copy Hex"
+msgstr ""
+
+msgid "Copy URL"
+msgstr ""
+
+msgid "Copy failed; please copy manually."
+msgstr ""
+
+msgid "Custom Ring & Precache"
+msgstr ""
+
+msgid "DHCP (Telecom/Unicom Option 60 / 61 / 121)"
+msgstr ""
+
+msgid "DHCP Option 12 Hostname"
+msgstr ""
+
+msgid "DHCP Option 60 Vendor ID"
+msgstr ""
+
+msgid "DHCP Requested Options (Option 55 / reqopts)"
+msgstr ""
+
+msgid "Daemon PID / Uptime"
+msgstr ""
+
+msgid "Dedicated STB Port"
+msgstr ""
+
+msgid "Dedicated STB Ports"
+msgstr ""
+
+msgid "Default 108; prevents IPTV default route from colliding with main WAN or TUN."
+msgstr ""
+
+msgid "Default FCC Server (IP:PORT)"
+msgstr ""
+
+msgid "Delete"
+msgstr ""
+
+msgid "Destination CIDR"
+msgstr ""
+
+msgid "Direct 1-to-N UDP/RTP multicast-to-unicast offload bypassing ARM CPU completely"
+msgstr ""
+
+msgid "Direct LAN1-4 bypasses L2FE completely; 0x19 auto-switches by DMAC."
+msgstr ""
+
+msgid "Disable All"
+msgstr ""
+
+msgid "Disable managed IPTV interfaces, restore any moved LAN ports back to br-lan, and stop IPTV proxies & PE M2U."
+msgstr ""
+
+msgid "Disabled"
+msgstr ""
+
+msgid "Downstream 802.1p Priority (0-7)"
+msgstr ""
+
+msgid "Downstream Single-Line VLAN ID (1-4094)"
+msgstr ""
+
+msgid "Drop Stalled / Slow Clients"
+msgstr ""
+
+msgid "Drops"
+msgstr ""
+
+msgid "Egress Hardware Port (LDPID)"
+msgstr ""
+
+msgid "Enable HTTP/TCP Unicast Proxy"
+msgstr ""
+
+msgid "Enable L3 ASIC Multicast Proxy (omcproxy)"
+msgstr ""
+
+msgid "Enable PE 0-CPU Hardware M2U Offload"
+msgstr ""
+
+msgid "Existing IPTV v1 Configuration Detected"
+msgstr ""
+
+msgid "Export HTTP .m3u"
+msgstr ""
+
+msgid "Export Multicast .m3u"
+msgstr ""
+
+msgid "External M3U Playlist URL"
+msgstr ""
+
+msgid "FCC / Delivery State"
+msgstr ""
+
+msgid "FCC Fast Channel Switching (Auto-adds fw4 UDP Rule)"
+msgstr ""
+
+msgid "FCC Fast Channel Switching (Auto-opens UDP 32000-52063)"
+msgstr ""
+
+msgid "FCC Fast-Burst"
+msgstr ""
+
+msgid "FCC Handshake Timeout (ms)"
+msgstr ""
+
+msgid "FCC Path Alias"
+msgstr ""
+
+msgid "FCC Server IP:Port (Optional)"
+msgstr ""
+
+msgid "FCC Syncing"
+msgstr ""
+
+msgid "FCC UDP Port Range"
+msgstr ""
+
+msgid "FCC stream URL copied to clipboard"
+msgstr ""
+
+msgid "Failed to apply IPTV configuration."
+msgstr ""
+
+msgid "Failed to save M2U rule."
+msgstr ""
+
+msgid "Failed to save M2U settings."
+msgstr ""
+
+msgid "Failed to save proxy settings."
+msgstr ""
+
+msgid "Fast Zap (2 MiB Ring / 128 KiB Precache)"
+msgstr ""
+
+msgid "Force IGMPv2 (Recommended for Telecom/Unicom)"
+msgstr ""
+
+msgid "Force IGMPv3"
+msgstr ""
+
+msgid "Force Upstream IGMP Version"
+msgstr ""
+
+msgid "Full Featured"
+msgstr ""
+
+msgid "Full-featured HTTP unicast delivery for Wi-Fi, Smart TVs, phones, and browsers using built-in rtl9617c-iptv-msd (FCC + RTSP) or rtp2httpd / msd_lite / udpxy."
+msgstr ""
+
+msgid "HTTP Listen Port"
+msgstr ""
+
+msgid "HTTP Unicast Proxy"
+msgstr ""
+
+msgid "HTTP Unicast Proxy configuration saved and applied."
+msgstr ""
+
+msgid "HTTP Unicast URL"
+msgstr ""
+
+msgid "HTTP multicast-to-unicast relay"
+msgstr ""
+
+msgid "HTTP/TCP Unicast Proxy & Channels"
+msgstr ""
+
+msgid "HTTP/TCP Unicast Proxy Engine"
+msgstr ""
+
+msgid "HTTP/TCP Unicast Proxy requires \"All-in-One L3 Fusion\" mode on the Overview & Topology tab so the router has an L3 IPTV uplink interface."
+msgstr ""
+
+msgid "HW Action"
+msgstr ""
+
+msgid "HW MCE Active"
+msgstr ""
+
+msgid "HW MCE Standby"
+msgstr ""
+
+msgid "HW Only"
+msgstr ""
+
+msgid "HW Ports"
+msgstr ""
+
+msgid "HW Slot"
+msgstr ""
+
+msgid "Hardware M2U rule saved and programmed to PE."
+msgstr ""
+
+msgid "Hardware redirects UDP multicast straight to PE0/PE1"
+msgstr ""
+
+msgid "High-efficiency C proxy with FCC fast channel switching, RTSP timeshift, MSG_ZEROCOPY send, M3U auto-rewrite, and built-in Web /player & /status."
+msgstr ""
+
+msgid "Host"
+msgstr ""
+
+msgid "IGMP Joiner Refresh Interval (sec)"
+msgstr ""
+
+msgid "IGMP Membership Keeper"
+msgstr ""
+
+msgid "IGMP Query / Rejoin Interval (sec)"
+msgstr ""
+
+msgid "IGMP Snooping"
+msgstr ""
+
+msgid "IPTV Auth Account / User"
+msgstr ""
+
+msgid "IPTV Auth Password"
+msgstr ""
+
+msgid "IPTV DHCP Lease IP"
+msgstr ""
+
+msgid "IPTV Gateway"
+msgstr ""
+
+msgid "IPTV Pipeline Disabled"
+msgstr ""
+
+msgid "IPTV v2 Fusion"
+msgstr ""
+
+msgid "IPTV v2 Hardware Fusion Cockpit"
+msgstr ""
+
+msgid "IPTV v2 services disabled and LAN ports restored."
+msgstr ""
+
+msgid "IPTV v2 uplink & topology configuration applied successfully."
+msgstr ""
+
+msgid "ISP IPTV username"
+msgstr ""
+
+msgid "ISP Quick Presets"
+msgstr ""
+
+msgid "Idle"
+msgstr ""
+
+msgid "Import from IPTV v1"
+msgstr ""
+
+msgid "Imported IPTV v1 settings; review and click Apply Configuration."
+msgstr ""
+
+msgid "In"
+msgstr ""
+
+msgid "Includes 121 (RFC 3442) and 249 (MS Classless Routes) for Telecom/Unicom IPTV."
+msgstr ""
+
+msgid "Initial 188B MPEG-TS 0x47-aligned burst sent to new clients."
+msgstr ""
+
+msgid "Inspect live FCC bursts and active LAN clients"
+msgstr ""
+
+msgid "Install rtl9617c-pe-offload (v3.2.0+) to enable Taroko PE0/PE1 0% ARM CPU hardware M2U offload."
+msgstr ""
+
+msgid "Installed"
+msgstr ""
+
+msgid "Instant Unicast URL Generator"
+msgstr ""
+
+msgid "Interfaces"
+msgstr ""
+
+msgid "Invalid Option 60 settings"
+msgstr ""
+
+msgid "Invalid channel details."
+msgstr ""
+
+msgid "Isolated Only (No WAN Hijack)"
+msgstr ""
+
+msgid "Isolated Routing Table ID (ip4table)"
+msgstr ""
+
+msgid "Isolated Table / DNS"
+msgstr ""
+
+msgid "Isolated routing table keeps IPTV leases from hijacking your main WAN or TUN proxy while exposing EPG/auth/FCC subnets cleanly."
+msgstr ""
+
+msgid "Keeps upstream OLT streaming while CLS bypasses ARM"
+msgstr ""
+
+msgid "L2 ASIC"
+msgstr ""
+
+msgid "L2 ASIC Bridge (br-iptv · mcast_hw=1)"
+msgstr ""
+
+msgid "L2 MDB"
+msgstr ""
+
+msgid "L2 MDB Group"
+msgstr ""
+
+msgid "L2 Single-Line 802.1Q Multiplex (br-iptv)"
+msgstr ""
+
+msgid "L3 Flows"
+msgstr ""
+
+msgid "L3 Fusion Uplink Required"
+msgstr ""
+
+msgid "L3 Uplink Authentication Protocol"
+msgstr ""
+
+msgid "L3FE CLS TCAM (Slots 80-95)"
+msgstr ""
+
+msgid "L3FE CLS TCAM Hardware Redirect Slots (WAN 80-95)"
+msgstr ""
+
+msgid "Lane 1 · L3 ASIC Multicast (omcproxy + L3FE MCE)"
+msgstr ""
+
+msgid "Lane 2 · HTTP/TCP Unicast Proxy"
+msgstr ""
+
+msgid "Lane 3 · Taroko PE 0-CPU Hardware M2U (CLS -> PE -> DMA LSO)"
+msgstr ""
+
+msgid "Last Lease Event"
+msgstr ""
+
+msgid "Leased"
+msgstr ""
+
+msgid "Leave empty for open LAN access"
+msgstr ""
+
+msgid "Leave empty for proto none (or e.g. 10.254.254.6/30)"
+msgstr ""
+
+msgid "Leave empty for single VLAN (e.g. 51)"
+msgstr ""
+
+msgid "Leave empty or enter hex/text"
+msgstr ""
+
+msgid "Lightweight"
+msgstr ""
+
+msgid "Live"
+msgstr ""
+
+msgid "Live ASIC Multicast Telemetry (L3FE MCE & L2 MDB)"
+msgstr ""
+
+msgid "Live DHCP Lease & Option 121/249 Auth Routes"
+msgstr ""
+
+msgid "Live Data-Plane Architecture"
+msgstr ""
+
+msgid "Live MSD Stream Hub & FCC Fast-Zap Telemetry"
+msgstr ""
+
+msgid "M2U Online · 0% CPU"
+msgstr ""
+
+msgid "MCE"
+msgstr ""
+
+msgid "MCGID"
+msgstr ""
+
+msgid "MSD Status Page"
+msgstr ""
+
+msgid "MSG_ZEROCOPY Send"
+msgstr ""
+
+msgid "Main Table Policy"
+msgstr ""
+
+msgid "Maintain favorite channels and export one-click HTTP Unicast or Raw Multicast .m3u playlists."
+msgstr ""
+
+msgid "Match Dst / Port"
+msgstr ""
+
+msgid "Max Concurrent Clients"
+msgstr ""
+
+msgid "Member Ports"
+msgstr ""
+
+msgid "Multicast"
+msgstr ""
+
+msgid "Multicast / IGMP / FCC Interfaces"
+msgstr ""
+
+msgid "Multicast Flow (Src -> Group)"
+msgstr ""
+
+msgid "Multicast Group IP"
+msgstr ""
+
+msgid "Multicast Rejoin Interval (sec)"
+msgstr ""
+
+msgid "Multicast Source"
+msgstr ""
+
+msgid "Multicast UDP Port"
+msgstr ""
+
+msgid "Multicast VLAN 802.1p Priority (PCP 0-7)"
+msgstr ""
+
+msgid "Multicast VLAN Static IPv4 (Optional)"
+msgstr ""
+
+msgid "Multiple rules sharing the same Multicast Group IP:Port automatically fan out 1-to-N in PE hardware using a single CLS TCAM slot."
+msgstr ""
+
+msgid "Must differ from Internet WAN VLAN"
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid "Native rtp:// / udp:// multicast to STB, Kodi, VLC across LAN"
+msgstr ""
+
+msgid "Next-Hop Gateway"
+msgstr ""
+
+msgid "No IPTV v1 configuration found."
+msgstr ""
+
+msgid "No L3FE CLS TCAM M2U redirect slots active in WAN 80-95."
+msgstr ""
+
+msgid "No Option 121 / 249 classless static routes received yet."
+msgstr ""
+
+msgid "No PE 0-CPU M2U rules configured yet."
+msgstr ""
+
+msgid "No active L2 MDB multicast groups learned."
+msgstr ""
+
+msgid "No active L3 hardware multicast flows right now."
+msgstr ""
+
+msgid "No active channels streaming right now. Open a stream URL in any player to see FCC & bitrate telemetry."
+msgstr ""
+
+msgid "No connected HTTP streaming clients."
+msgstr ""
+
+msgid "No saved channels yet. Add channels above to export ready-to-use .m3u playlists."
+msgstr ""
+
+msgid "None"
+msgstr ""
+
+msgid "None (Standard DHCP)"
+msgstr ""
+
+msgid "None selected"
+msgstr ""
+
+msgid "Not Installed"
+msgstr ""
+
+msgid "Off"
+msgstr ""
+
+msgid "Open Web Player"
+msgstr ""
+
+msgid "Operator IPTV VLAN on pon0"
+msgstr ""
+
+msgid "Option 60 Auth Algorithm"
+msgstr ""
+
+msgid "Option 60 Authentication Mode"
+msgstr ""
+
+msgid "Option 60 Hex Bytes (0x3c)"
+msgstr ""
+
+msgid "Option 60 hex copied"
+msgstr ""
+
+msgid "Option 61 Client ID (Optional Hex or Text)"
+msgstr ""
+
+msgid "Optional"
+msgstr ""
+
+msgid "Optional (e.g. 4)"
+msgstr ""
+
+msgid "Optional Access Token (?token=...)"
+msgstr ""
+
+msgid "Optional Access Token (r2h-token)"
+msgstr ""
+
+msgid "Optional QoS priority mark on upstream IPTV VLAN frames."
+msgstr ""
+
+msgid "Optional STB hostname"
+msgstr ""
+
+msgid "Optional gateway (isolated to ip4table)"
+msgstr ""
+
+msgid "Optional third-party lightweight relays"
+msgstr ""
+
+msgid "Overview & Topology"
+msgstr ""
+
+msgid "PE 0-CPU M2U"
+msgstr ""
+
+msgid "PE 0-CPU M2U engine settings saved and applied."
+msgstr ""
+
+msgid "PE Packets / Bytes"
+msgstr ""
+
+msgid "PE Util"
+msgstr ""
+
+msgid "PE0 (LDPID 0x14)"
+msgstr ""
+
+msgid "PE0/PE1 Currently Owned by Wireless WFO"
+msgstr ""
+
+msgid "PE0/PE1 owned by wireless WFO; use HTTP proxy + ASIC MCE"
+msgstr ""
+
+msgid "PE1 (Recommended — leaves PE0 free for FQ-CoDel)"
+msgstr ""
+
+msgid "PON Optical Uplink"
+msgstr ""
+
+msgid "PPPoE"
+msgstr ""
+
+msgid "PPPoE Password"
+msgstr ""
+
+msgid "PPPoE Username"
+msgstr ""
+
+msgid "Packets"
+msgstr ""
+
+msgid "Path"
+msgstr ""
+
+msgid "Pending"
+msgstr ""
+
+msgid "Per-channel shared ring buffer (auto-rounded to power of 2)."
+msgstr ""
+
+msgid "Per-rule live hardware counters read directly from Taroko PE coherent shared memory."
+msgstr ""
+
+msgid "Periodic IGMP membership refresh (0 = kernel query-driven only)."
+msgstr ""
+
+msgid "Placeholders: {vendor} {user} {pass} {md5_pass} {md5_user_pass} {md5_colon} {mac} {mac_raw} {ts}"
+msgstr ""
+
+msgid "Play channels directly in any LAN browser"
+msgstr ""
+
+msgid "Player endpoint"
+msgstr ""
+
+msgid "Port"
+msgstr ""
+
+msgid "Preserves existing PE features (FQ-CoDel, SRv6, Direct-RX) on the selected core."
+msgstr ""
+
+msgid "Preset loaded; review VLAN ID and click Apply Configuration."
+msgstr ""
+
+msgid "Preview Option 60 Hex"
+msgstr ""
+
+msgid "Preview failed"
+msgstr ""
+
+msgid "Proto"
+msgstr ""
+
+msgid "Protocol"
+msgstr ""
+
+msgid "Proxy Status"
+msgstr ""
+
+msgid "QoS v2 Idle Multicast Drop (CLS 111) Detected"
+msgstr ""
+
+msgid "Quick Web Tools"
+msgstr ""
+
+msgid "Quick-Fill Channel"
+msgstr ""
+
+msgid "Quick-Fill LAN Receiver"
+msgstr ""
+
+msgid "RTL9617C ASIC Hardware Multicast (mcast_hw=1)"
+msgstr ""
+
+msgid "RTP Strip ON (MPEG-TS)"
+msgstr ""
+
+msgid "RTSP Timeshift / Playback"
+msgstr ""
+
+msgid "RTSP Timeshift / Playback (/rtsp/...)"
+msgstr ""
+
+msgid "RTSP User-Agent"
+msgstr ""
+
+msgid "Raw Hex Payload (0x3c)"
+msgstr ""
+
+msgid "Raw RTP/UDP"
+msgstr ""
+
+msgid "Real-time hardware multicast replication groups offloaded by RTL9617C L3FE / L2FE silicon."
+msgstr ""
+
+msgid "Real-time view of active multicast/FCC channel hubs, bitrate, and connected LAN viewers served by rtl9617c-iptv-msd."
+msgstr ""
+
+msgid "Recommended"
+msgstr ""
+
+msgid "Recommended 30s to prevent ISP multicast timeout drops."
+msgstr ""
+
+msgid "Refresh LAN Devices"
+msgstr ""
+
+msgid "Refreshed LAN ARP & bridge FDB table."
+msgstr ""
+
+msgid "Relative URLs in Rewritten M3U"
+msgstr ""
+
+msgid "Ring Buffer / TS Precache"
+msgstr ""
+
+msgid "Ring Buffer Size (KiB)"
+msgstr ""
+
+msgid "Routing Table"
+msgstr ""
+
+msgid "Rule"
+msgstr ""
+
+msgid "Rule Label"
+msgstr ""
+
+msgid "Running"
+msgstr ""
+
+msgid "Save & Apply Proxy"
+msgstr ""
+
+msgid "Saved (leave empty to keep)"
+msgstr ""
+
+msgid "Saved Channels & M3U Playlist Exporter"
+msgstr ""
+
+msgid "Saving..."
+msgstr ""
+
+msgid "Select Dedicated STB LAN Port(s)"
+msgstr ""
+
+msgid "Select Single-Line Trunk LAN Port(s)"
+msgstr ""
+
+msgid "Select a mode below to enable IPTV"
+msgstr ""
+
+msgid "Selected ports are moved out of br-lan into br-iptv (at least one port stays in br-lan)."
+msgstr ""
+
+msgid "Selected ports remain in br-lan for Internet while carrying tagged IPTV VLAN."
+msgstr ""
+
+msgid "Separate Multicast VLAN (Optional Dual-VLAN)"
+msgstr ""
+
+msgid "Single-Line VLAN"
+msgstr ""
+
+msgid "Software Only"
+msgstr ""
+
+msgid "Source Multicast"
+msgstr ""
+
+msgid "Source Multicast IP (224.0.0.0/4)"
+msgstr ""
+
+msgid "Source Multicast UDP Port"
+msgstr ""
+
+msgid "Source Protocol"
+msgstr ""
+
+msgid "Standby"
+msgstr ""
+
+msgid "Static IPv4 (Dummy / Operator Static)"
+msgstr ""
+
+msgid "Static IPv4 CIDR Address"
+msgstr ""
+
+msgid "Static IPv4 Gateway (Optional)"
+msgstr ""
+
+msgid "Status Dashboard Path"
+msgstr ""
+
+msgid "Stopped"
+msgstr ""
+
+msgid "Stream Target"
+msgstr ""
+
+msgid "Stream URL copied to clipboard"
+msgstr ""
+
+msgid "Strict Requested Options Only (defaultreqopts=0)"
+msgstr ""
+
+msgid "Strip 12-byte RTP Header in PE (outputs pure MPEG-TS over UDP for VLC/PotPlayer/FFmpeg)"
+msgstr ""
+
+msgid "Subscribed"
+msgstr ""
+
+msgid "Supports FCC, RTSP, Zero-Copy, Web /player"
+msgstr ""
+
+msgid "Switch Uplink to \"All-in-One L3 Fusion\" to Activate"
+msgstr ""
+
+msgid "Sync Option 121/249 Routes to Main Table (LAN EPG / Auth / FCC)"
+msgstr ""
+
+msgid "Synced to Main (metric 208)"
+msgstr ""
+
+msgid "TS Alignment Precache Burst (KiB)"
+msgstr ""
+
+msgid "Table Isolated"
+msgstr ""
+
+msgid "Target Client MAC"
+msgstr ""
+
+msgid "Target LAN Unicast IP"
+msgstr ""
+
+msgid "Target Packet Engine Core"
+msgstr ""
+
+msgid "Target Unicast UDP Port"
+msgstr ""
+
+msgid "Taroko PE 0% CPU Hardware M2U"
+msgstr ""
+
+msgid "Taroko PE 0-CPU Hardware M2U Engine"
+msgstr ""
+
+msgid "Telecom / Unicom DHCP Option 60 / 61 / 121 Auth & Routing"
+msgstr ""
+
+msgid "Template MD5(pass)"
+msgstr ""
+
+msgid "Template MD5(user+pass)"
+msgstr ""
+
+msgid "Template Plain Text"
+msgstr ""
+
+msgid "Terminate IPTV at L3 with Telecom/Unicom Option 60/121 auth & isolated routing, L3 ASIC Multicast, built-in MSD/FCC HTTP Proxy, and PE 0-CPU M2U."
+msgstr ""
+
+msgid "This wireless ONT runs pe-radio.bin on PE0/PE1 to accelerate Wi-Fi 6/7. PE 0-CPU M2U is available on wired ONTs (e.g. PT1500) or after switching PE mode to Wired Offload in the PE Dashboard."
+msgstr ""
+
+msgid "Topology & Uplink Wizard"
+msgstr ""
+
+msgid "Transferred"
+msgstr ""
+
+msgid "True 0% ARM CPU multicast-to-unicast offload: L3FE CLS TCAM -> L3QM Direct-RX -> 800 MHz Taroko PE0/PE1 1-to-N rewrite -> DMA LSO wire TX."
+msgstr ""
+
+msgid "Type"
+msgstr ""
+
+msgid "UDP Receive Buffer (Bytes)"
+msgstr ""
+
+msgid "Ultra-lightweight multi-stream UDP-to-HTTP daemon (/udp/<group>:<port>) optimized for minimal RAM footprint."
+msgstr ""
+
+msgid "Unicast Target"
+msgstr ""
+
+msgid "Unites Telecom/Unicom Option 60/121 auth & isolated routing, L2/L3 ASIC hardware multicast, built-in MSD/FCC HTTP unicast proxy, and Taroko PE 0% ARM CPU hardware M2U."
+msgstr ""
+
+msgid "Uplink"
+msgstr ""
+
+msgid "Uplink & Control"
+msgstr ""
+
+msgid "Upstream 802.1p Priority (PCP 0-7)"
+msgstr ""
+
+msgid "Upstream IPTV VLAN ID (1-4094)"
+msgstr ""
+
+msgid "Upstream PON 802.1Q VLAN Tagged"
+msgstr ""
+
+msgid "Upstream multicast and FCC interfaces are automatically bound from your Overview uplink VLANs."
+msgstr ""
+
+msgid "Uptime"
+msgstr ""
+
+msgid "Used when ISP sends IGMP/auth on one VLAN and RTP multicast on another."
+msgstr ""
+
+msgid "Used when client URL omits ?fcc=; falls back to multicast in 450ms if unreachable."
+msgstr ""
+
+msgid "VID"
+msgstr ""
+
+msgid "VLAN"
+msgstr ""
+
+msgid "Visual overview of active PON uplink and hardware/software multicast-to-unicast lanes."
+msgstr ""
+
+msgid "WFO"
+msgstr ""
+
+msgid "WFO Owned"
+msgstr ""
+
+msgid "Waiting for lease..."
+msgstr ""
+
+msgid "Web Player Path"
+msgstr ""
+
+msgid "Wi-Fi WFO"
+msgstr ""
+
+msgid "Wi-Fi phones, Apple TV, Smart TVs, Web Player · FCC Fast Zap + RTSP"
+msgstr ""
+
+msgid "Worker Processes (1-8)"
+msgstr ""
+
+msgid "You can pre-configure PE M2U rules below; they activate automatically once Overview & Topology mode is set to All-in-One L3 Fusion."
+msgstr ""
+
+msgid "Your router already has IPTV v1 configured in pon.iptv. Click \"Import from IPTV v1\" above to migrate settings in one click."
+msgstr ""
+
+msgid "Zero-dependency C11 stream hub with China Telecom/Unicom FCC fast channel switching, RTSP playback, 188B TS alignment precache, and dual-VLAN separation."
+msgstr ""
+
+msgid "ch"
+msgstr ""
+
+msgid "clients"
+msgstr ""
+
+msgid "e.g. LivingRoom-4K"
+msgstr ""
+
+msgid "routes"
+msgstr ""
+
+msgid "rtl9617c-iptv-msd is not running. Enable proxy and click Save & Apply Proxy below."
+msgstr ""
+
+msgid "rtl9617c-pe Driver Not Loaded"
+msgstr ""
+
+msgid "rtp2httpd fetches, auto-rewrites, and serves this playlist to /player and /playlist.m3u."
+msgstr ""
+
+msgid "Beijing Unicom (3961 + 4000 · Shared WAN)"
+msgstr ""
+
+msgid "Must differ from Internet WAN VLAN in L2 modes; L3 Fusion may share PPPoE WAN VLAN"
+msgstr ""
+
+msgid "Direct LAN port bypasses L2FE completely (reads real hardware LDPID from board DT, e.g. PT1500 2.5G LAN1 = LDPID 6)."
+msgstr ""

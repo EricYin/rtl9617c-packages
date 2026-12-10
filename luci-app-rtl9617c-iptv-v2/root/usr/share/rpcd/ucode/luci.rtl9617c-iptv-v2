@@ -1,0 +1,205 @@
+#!/usr/bin/env ucode
+// SPDX-License-Identifier: GPL-2.0-or-later
+'use strict';
+
+import { access } from 'fs';
+import { cursor } from 'uci';
+import * as iptv from 'rtl9617c.iptv_v2';
+
+function spawn_bg(cmd) {
+	system(['/bin/sh', '-c', '( ' + cmd + ' ) </dev/null >/dev/null 2>&1 &']);
+}
+
+function reload_runtime(res, skip_network) {
+	let u = cursor();
+	let cfg = iptv.load_config(u);
+	let udpxy_active = cfg.uplink.mode == 'l3_fusion' && cfg.http_proxy.enabled && cfg.http_proxy.backend == 'udpxy';
+	let cmds = [];
+
+	if (!skip_network && access('/etc/init.d/network', 'x'))
+		push(cmds, '/etc/init.d/network reload');
+
+	if (res.qos_v2_changed && access('/etc/init.d/rtl9617c-qos-v2', 'x'))
+		push(cmds, '/etc/init.d/rtl9617c-qos-v2 reload');
+
+	if (access('/etc/init.d/rtl9617c-iptv-v2', 'x'))
+		push(cmds, '/etc/init.d/rtl9617c-iptv-v2 restart');
+
+	if (access('/etc/init.d/rtp2httpd', 'x'))
+		push(cmds, '/etc/init.d/rtp2httpd ' + (res.r2h_active ? 'restart' : 'stop'));
+
+	if (access('/etc/init.d/udpxy', 'x'))
+		push(cmds, '/etc/init.d/udpxy ' + (udpxy_active ? 'restart' : 'stop'));
+
+	if (access('/etc/init.d/omcproxy', 'x'))
+		push(cmds, '/etc/init.d/omcproxy ' + (res.omc_active ? 'restart' : 'stop'));
+
+	if (access('/etc/init.d/firewall', 'x'))
+		push(cmds, '/etc/init.d/firewall reload');
+
+	if (length(cmds) > 0)
+		spawn_bg('flock -x /var/run/rtl9617c-iptv-v2-reload.lock sh -c "' + join('; ', cmds) + '"');
+}
+
+return {
+	'luci.rtl9617c-iptv-v2': {
+		status: {
+			call: function() {
+				let u = cursor();
+				return iptv.get_status(u);
+			}
+		},
+		get_neighbors: {
+			call: function() {
+				return iptv.get_neighbors();
+			}
+		},
+		export_m3u: {
+			args: { mode: 'http' },
+			call: function(req) {
+				let u = cursor();
+				let cfg = iptv.load_config(u);
+				let mode = (req.args.mode == 'mcast') ? 'mcast' : 'http';
+				let m3u = iptv.generate_m3u(cfg.channels, {
+					mode: mode,
+					host: cfg.env.lan_ip,
+					port: cfg.http_proxy.port,
+					backend: cfg.http_proxy.backend,
+					token: cfg.http_proxy.r2h_token,
+					default_fcc: cfg.http_proxy.default_fcc
+				});
+				return {
+					ok: true,
+					mode: mode,
+					count: length(cfg.channels),
+					content: m3u
+				};
+			}
+		},
+		preview_opt60: {
+			args: { uplink: {} },
+			call: function(req) {
+				let u = cursor();
+				u.load('rtl9617c_iptv_v2');
+				let up = (type(req.args.uplink) == 'object') ? req.args.uplink : {};
+				let eff_up = {};
+				for (let k in up)
+					eff_up[k] = up[k];
+				if ((!eff_up.auth_pass || eff_up.auth_pass == '') && !eff_up.auth_pass_clear)
+					eff_up.auth_pass = u.get('rtl9617c_iptv_v2', 'uplink', 'auth_pass') || '';
+				let eff_mac = (eff_up.macaddr && iptv.valid_mac(eff_up.macaddr)) || iptv.get_lan_mac();
+				return iptv.build_option60_hex(eff_up, eff_mac);
+			}
+		},
+		apply: {
+			args: {
+				uplink: {},
+				http_proxy: {},
+				hw_m2u: {}
+			},
+			call: function(req) {
+				let u = cursor();
+				let payload = { uplink: req.args.uplink };
+				if ('http_proxy' in req.args && type(req.args.http_proxy) == 'object' && length(keys(req.args.http_proxy)) > 0)
+					payload.http_proxy = req.args.http_proxy;
+				if ('hw_m2u' in req.args && type(req.args.hw_m2u) == 'object' && length(keys(req.args.hw_m2u)) > 0)
+					payload.hw_m2u = req.args.hw_m2u;
+				let res = iptv.apply_uplink_and_proxy(u, payload);
+				if (!res.ok)
+					return res;
+				reload_runtime(res);
+				return res;
+			}
+		},
+		save_proxy: {
+			args: { http_proxy: {} },
+			call: function(req) {
+				let u = cursor();
+				let cfg = iptv.load_config(u);
+				let res = iptv.apply_uplink_and_proxy(u, {
+					uplink: cfg.uplink,
+					http_proxy: req.args.http_proxy
+				});
+				if (!res.ok)
+					return res;
+				reload_runtime(res, true);
+				return res;
+			}
+		},
+		save_m2u_config: {
+			args: { hw_m2u: {} },
+			call: function(req) {
+				let u = cursor();
+				let cfg = iptv.load_config(u);
+				let res = iptv.apply_uplink_and_proxy(u, {
+					uplink: cfg.uplink,
+					hw_m2u: req.args.hw_m2u
+				});
+				if (!res.ok)
+					return res;
+				spawn_bg('flock -x /var/run/rtl9617c-iptv-v2-reload.lock /etc/init.d/rtl9617c-iptv-v2 restart');
+				return res;
+			}
+		},
+		save_m2u_rule: {
+			args: { rule: {} },
+			call: function(req) {
+				let u = cursor();
+				let res = iptv.save_m2u_rule(u, req.args.rule);
+				if (!res.ok)
+					return res;
+				spawn_bg('flock -x /var/run/rtl9617c-iptv-v2-reload.lock /etc/init.d/rtl9617c-iptv-v2 restart');
+				return res;
+			}
+		},
+		delete_m2u_rule: {
+			args: { id: '' },
+			call: function(req) {
+				let u = cursor();
+				let res = iptv.delete_m2u_rule(u, req.args.id);
+				if (!res.ok)
+					return res;
+				spawn_bg('flock -x /var/run/rtl9617c-iptv-v2-reload.lock /etc/init.d/rtl9617c-iptv-v2 restart');
+				return res;
+			}
+		},
+		save_channel: {
+			args: { channel: {} },
+			call: function(req) {
+				let u = cursor();
+				return iptv.save_channel(u, req.args.channel);
+			}
+		},
+		delete_channel: {
+			args: { id: '' },
+			call: function(req) {
+				let u = cursor();
+				return iptv.delete_channel(u, req.args.id);
+			}
+		},
+		import_v1: {
+			call: function() {
+				let u = cursor();
+				return iptv.import_from_v1(u);
+			}
+		},
+		disable_all: {
+			call: function() {
+				let u = cursor();
+				let cfg = iptv.load_config(u);
+				cfg.uplink.mode = 'off';
+				cfg.http_proxy.enabled = false;
+				cfg.hw_m2u.enabled = false;
+				let res = iptv.apply_uplink_and_proxy(u, {
+					uplink: cfg.uplink,
+					http_proxy: cfg.http_proxy,
+					hw_m2u: cfg.hw_m2u
+				});
+				if (!res.ok)
+					return res;
+				reload_runtime(res, false);
+				return res;
+			}
+		}
+	}
+};

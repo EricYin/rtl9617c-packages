@@ -51,6 +51,12 @@ make -C "$ROOT/rtl9617c-fxs/rtl9617c-fxs-v90d/tests" check
 gcc -std=gnu11 -O2 -Wall -Wextra -Werror \
 	"$ROOT/rtl9617c-fxs/rtl9617c-fxs/tools/fxs-bridge.c" -lm -o "$TMPD/fxs-bridge"
 echo "fxs-bridge host compile (-Werror): PASS"
+gcc -std=gnu11 -O2 -Wall -Wextra -Werror \
+	"$ROOT/luci-app-rtl9617c-iptv-v2/src/m2u-joiner.c" -o "$TMPD/m2u-joiner"
+echo "m2u-joiner host compile (-Werror): PASS"
+gcc -std=gnu11 -O2 -Wall -Wextra -Werror \
+	"$ROOT/luci-app-rtl9617c-iptv-v2/src/iptv-msd.c" -o "$TMPD/iptv-msd"
+echo "iptv-msd host compile (-Werror): PASS"
 
 echo "=== [2/6] rtl9617c-pon-control: C unit tests (ASan + UBSan) & Rust OMCI tests ==="
 make -C "$ROOT/rtl9617c-pon-control/tests" check
@@ -63,6 +69,8 @@ if [ -n "$UCODE_BIN" ]; then
 		"$UCODE_BIN" "${UCODE_SO_ARGS[@]}" -L "$PWD/root/usr/share/ucode/*.uc" tests/test_qos.uc)
 	(cd "$ROOT/luci-app-rtl9617c-qos-v2" && \
 		"$UCODE_BIN" "${UCODE_SO_ARGS[@]}" -L "$PWD/root/usr/share/ucode/*.uc" tests/test_qos_v2.uc)
+	(cd "$ROOT/luci-app-rtl9617c-iptv-v2" && \
+		"$UCODE_BIN" "${UCODE_SO_ARGS[@]}" -L "$PWD/root/usr/share/ucode/*.uc" tests/test_iptv_v2.uc)
 
 	mkdir -p "$TMPD/ucode-stubs"
 	printf 'export function cursor() { return null; }\n' > "$TMPD/ucode-stubs/uci.uc"
@@ -115,13 +123,13 @@ while IFS= read -r -d '' f; do
 	elif printf '%s\n' "$shebang" | grep -Eq '^#![[:space:]]*(/(usr/)?bin/(env[[:space:]]+)?)(sh|ash|dash)([[:space:]]|$)'; then
 		sh -n "$f"
 		sh_count=$((sh_count + 1))
-	elif [[ "$shebang" != '#!'* ]] && { [[ "$f" == *.sh ]] || [[ "$f" == *.init ]] || [[ "$f" == */init.d/* ]] || [[ "$f" == */hotplug.d/* ]]; }; then
+	elif [[ "$shebang" != '#!'* ]] && { [[ "$f" == *.sh ]] || [[ "$f" == *.init ]] || [[ "$f" == */init.d/* ]] || [[ "$f" == */hotplug.d/* ]] || [[ "$f" == */udhcpc.user.d/* ]]; }; then
 		sh -n "$f"
 		sh_count=$((sh_count + 1))
 	fi
 done < <(find "$ROOT" -type f \
 	! -path '*/.git/*' ! -path '*/target/*' \
-	\( -name '*.sh' -o -name '*.init' -o -path '*/init.d/*' -o -path '*/hotplug.d/*' -o -path '*/uci-defaults/*' -o -path '*/usr/libexec/*' -o -path '*/usr/sbin/*' -o -path '*/usr/bin/*' \) \
+	\( -name '*.sh' -o -name '*.init' -o -path '*/init.d/*' -o -path '*/hotplug.d/*' -o -path '*/udhcpc.user.d/*' -o -path '*/uci-defaults/*' -o -path '*/usr/libexec/*' -o -path '*/usr/sbin/*' -o -path '*/usr/bin/*' \) \
 	-print0)
 
 # OpenWrt's /etc/init.d/boot executes /etc/uci-defaults/* via `( . "./$file" )`
@@ -215,7 +223,7 @@ else
 	echo "node not installed on host; skipping node --check (required in CI)"
 fi
 
-echo "=== [5/6] PO translations (msgfmt -c), JSON validity, LuCI CSS dark-mode guard & full 6-app JS-to-PO parity ==="
+echo "=== [5/6] PO translations (msgfmt -c), JSON validity, LuCI CSS dark-mode guard & full 7-app JS-to-PO parity ==="
 po_count=0
 while IFS= read -r -d '' po; do
 	msgfmt -c -o /dev/null "$po"
@@ -238,7 +246,7 @@ for p in json_files:
         json.load(f)
 print(f"JSON files validated: {len(json_files)} (0 errors)")
 
-# 2. Verify all 6 LuCI CSS files + rtl9617c-cpu.js dark-mode media queries & brace balance
+# 2. Verify all 7 LuCI CSS files + rtl9617c-cpu.js dark-mode media queries & brace balance
 css_files = [
     "rtl9617c-fxs/luci-app-rtl9617c-fxs/htdocs/luci-static/resources/rtl9617c-fxs/fxs.css",
     "luci-app-rtl9617c-pe/htdocs/luci-static/resources/rtl9617c-pe/pe.css",
@@ -246,6 +254,7 @@ css_files = [
     "luci-app-rtl9617c-qos-v2/htdocs/luci-static/resources/rtl9617c-qos-v2/common.css",
     "luci-app-rtl9617c-qos/htdocs/luci-static/resources/rtl9617c-qos/common.css",
     "luci-app-fttr/htdocs/luci-static/resources/fttr/common.css",
+    "luci-app-rtl9617c-iptv-v2/htdocs/luci-static/resources/rtl9617c-iptv-v2/iptv-v2.css",
 ]
 for rel in css_files:
     p = os.path.join(root, rel)
@@ -336,6 +345,7 @@ luci_apps = [
     "luci-app-rtl9617c-pe",
     "luci-app-fttr",
     "rtl9617c-fxs/luci-app-rtl9617c-fxs",
+    "luci-app-rtl9617c-iptv-v2",
 ]
 total_js_keys = 0
 total_menu_titles = 0
@@ -364,6 +374,18 @@ for app_rel in luci_apps:
     total_js_keys += len(js_keys)
     total_menu_titles += len(menu_titles)
 print(f"LuCI JS+menu-to-PO parity across {len(luci_apps)} apps: {total_js_keys} JS keys + {total_menu_titles} menu titles, 0 missing/dups/empty/fuzzy")
+
+# 4. Guard against LuCI E() raw boolean attrs (checked: false / selected: false / disabled: false set HTML truthy attributes)
+bad_bool = []
+for js_path in glob.glob(os.path.join(root, "luci-app-rtl9617c-iptv-v2", "htdocs", "**", "*.js"), recursive=True):
+    for lineno, line in enumerate(open(js_path, encoding="utf-8"), 1):
+        m = re.search(r"['\"](checked|selected|disabled)['\"]\s*:\s*([^,}]+)", line)
+        if m:
+            expr = m.group(2).strip()
+            if ": null" not in expr and expr not in ("null", "'checked'", "'selected'", "'disabled'"):
+                bad_bool.append(f"{os.path.relpath(js_path, root)}:{lineno}: {m.group(0)}")
+assert not bad_bool, f"Raw boolean attr passed to LuCI E(): {bad_bool}"
+print("LuCI E() boolean-attribute guard (iptv-v2): PASS")
 PY
 
 echo "=== [6/6] Binary/artifact hygiene ==="

@@ -1,0 +1,214 @@
+#!/usr/bin/env ucode
+// SPDX-License-Identifier: GPL-2.0-or-later
+'use strict';
+
+import { access, readfile, writefile } from 'fs';
+import { cursor } from 'uci';
+import * as iptv from 'rtl9617c.iptv_v2';
+
+function apply_kernel_sysctls(cfg) {
+	let up = cfg.uplink;
+	let px = cfg.http_proxy;
+	let mode = up.mode;
+	if (!mode || mode == 'off')
+		return;
+
+	if (up.mcast_hw && access(iptv.MCAST_HW_PARAM, 'w'))
+		writefile(iptv.MCAST_HW_PARAM, '1\n');
+
+	let up_vid = up.upstream_tagged ? iptv.valid_vid(up.upstream_vid) : null;
+	let mcast_vid = iptv.valid_vid(up.mcast_vid);
+	let up_dev = up.upstream_tagged ? (up_vid ? ('pon0.' + up_vid) : '') : 'pon0';
+	let mcast_dev = mcast_vid ? ('pon0.' + mcast_vid) : '';
+
+	if (mode == 'l3_fusion') {
+		if (access('/proc/sys/net/ipv4/igmp_max_memberships', 'w'))
+			writefile('/proc/sys/net/ipv4/igmp_max_memberships', '256\n');
+		let rcv_need = iptv.clamp_int(px.udp_rcvbuf_size, 65536, 16777216, 1048576) * 2;
+		if (access('/proc/sys/net/core/rmem_max', 'w')) {
+			let cur = int(trim(readfile('/proc/sys/net/core/rmem_max') || '0'));
+			if (cur < rcv_need)
+				writefile('/proc/sys/net/core/rmem_max', sprintf('%d\n', rcv_need));
+		}
+		for (let dev in [up_dev, mcast_dev]) {
+			if (dev != '') {
+				let p = '/proc/sys/net/ipv4/conf/' + dev + '/rp_filter';
+				if (access(p, 'w'))
+					writefile(p, '0\n');
+			}
+		}
+		let eff_igmp = up_dev != '' ? up_dev : mcast_dev;
+		if (eff_igmp != '' && (px.igmp_version == 2 || px.igmp_version == 3)) {
+			let p = '/proc/sys/net/ipv4/conf/' + eff_igmp + '/force_igmp_version';
+			if (access(p, 'w'))
+				writefile(p, sprintf('%d\n', px.igmp_version));
+		}
+		/* Maintain leak-proof isolated routing table guard */
+		let tbl = iptv.clamp_int(up.ip4table, 1, 252, 108);
+		system(['ip', '-4', 'route', 'replace', 'unreachable', 'default', 'metric', '65535', 'table', '' + tbl]);
+	} else if (mcast_dev != '') {
+		for (let dev in [up_dev, mcast_dev]) {
+			if (dev != '') {
+				let p = '/sys/class/net/' + dev + '/brport/isolated';
+				if (access(p, 'w'))
+					writefile(p, '1\n');
+			}
+		}
+	}
+}
+
+function cleanup_opt121_routes(u) {
+	let tbl = iptv.clamp_int(u.get('rtl9617c_iptv_v2', 'uplink', 'ip4table') || 108, 1, 252, 108);
+	let main_f = iptv.STATE_DIR + '/main_opt121.routes';
+	let raw = readfile(main_f);
+	if (raw) {
+		for (let line in split(raw, '\n')) {
+			let parts = split(trim(line), /[ \t]+/);
+			if (length(parts) >= 3) {
+				if (parts[1] != '0.0.0.0' && parts[1] != '')
+					system(['ip', '-4', 'route', 'del', parts[0], 'via', parts[1], 'dev', parts[2], 'metric', '208']);
+				else
+					system(['ip', '-4', 'route', 'del', parts[0], 'dev', parts[2], 'metric', '208']);
+			}
+		}
+	}
+	system(['ip', '-4', 'route', 'flush', 'table', '' + tbl]);
+	system(['rm', '-rf', iptv.STATE_DIR, '/var/run/rtl9617c-iptv-msd']);
+}
+
+let cmd = ARGV[0] || 'apply';
+let u = cursor();
+
+if (cmd == 'stop') {
+	iptv.clear_m2u_cls_slots();
+	for (let c = 0; c < 2; c++) {
+		let p = sprintf('%s/pe%d/m2u_rule', iptv.PE_SYS_ROOT, c);
+		if (access(p, 'w'))
+			writefile(p, 'flush\n');
+	}
+	let mode = u.get('rtl9617c_iptv_v2', 'uplink', 'mode') || 'off';
+	if (mode == 'off')
+		cleanup_opt121_routes(u);
+	print(sprintf('%J\n', { ok: true, action: 'stop' }));
+	exit(0);
+}
+
+if (cmd == 'msd_args') {
+	let cfg = iptv.load_config(u);
+	let up = cfg.uplink;
+	let px = cfg.http_proxy;
+	if (up.mode != 'l3_fusion' || !px.enabled || px.backend != 'rtl9617c_msd')
+		exit(0);
+	let up_vid = up.upstream_tagged ? iptv.valid_vid(up.upstream_vid) : null;
+	let mcast_vid = iptv.valid_vid(up.mcast_vid);
+	let up_dev = up.upstream_tagged ? (up_vid ? ('pon0.' + up_vid) : '') : 'pon0';
+	let mcast_dev = mcast_vid ? ('pon0.' + mcast_vid) : up_dev;
+	if (mcast_dev == '' && up_dev == '')
+		exit(0);
+
+	let ring_kb = iptv.clamp_int(px.ring_buffer_kb, 256, 32768, 4096);
+	let precache_kb = iptv.clamp_int(px.precache_kb, 0, 8192, 512);
+	let rcvbuf_kb = int(iptv.clamp_int(px.udp_rcvbuf_size, 65536, 16777216, 1048576) / 1024);
+	if (px.profile == '4k_stable') {
+		ring_kb = 4096;
+		precache_kb = 512;
+	} else if (px.profile == 'fast_zap') {
+		ring_kb = 2048;
+		precache_kb = 128;
+	}
+
+	let bind_addr = px.bind_lan_only ? cfg.env.lan_ip : '0.0.0.0';
+	let args = [
+		'-b', bind_addr,
+		'-p', '' + iptv.clamp_int(px.port, 1, 65535, 5140),
+		'-R', '' + ring_kb,
+		'-P', '' + precache_kb,
+		'-B', '' + iptv.clamp_int(rcvbuf_kb, 64, 16384, 1024),
+		'-c', '' + iptv.clamp_int(px.maxclients, 1, 128, 32),
+		'-j', '' + iptv.clamp_int(px.mcast_rejoin_interval, 0, 86400, 30),
+		'-T', '' + iptv.clamp_int(px.fcc_timeout_ms, 500, 15000, 4000),
+		'-s', iptv.MSD_STATUS_FILE
+	];
+	if (mcast_dev != '') {
+		push(args, '-m');
+		push(args, mcast_dev);
+	}
+	if (up_dev != '' && up_dev != mcast_dev) {
+		push(args, '-g');
+		push(args, up_dev);
+	}
+	if (up_dev != '') {
+		push(args, '-u');
+		push(args, up_dev);
+	}
+	if (px.drop_slow_clients)
+		push(args, '-D');
+	if (!px.fcc_enabled)
+		push(args, '-N');
+	let fcc = iptv.valid_ip_port(px.default_fcc);
+	if (fcc && fcc != '') {
+		push(args, '-F');
+		push(args, fcc);
+	}
+	if (!px.rtsp_enabled)
+		push(args, '-X');
+	let ua = trim('' + (px.rtsp_user_agent ?? ''));
+	if (ua != '' && match(ua, /^[A-Za-z0-9._\/-]+$/)) {
+		push(args, '-U');
+		push(args, ua);
+	}
+	let tok = iptv.valid_token(px.r2h_token);
+	if (tok && tok != '') {
+		push(args, '-k');
+		push(args, tok);
+	}
+	if (px.bind_cpu > 0) {
+		push(args, '-C');
+		push(args, '' + px.bind_cpu);
+	}
+	print(join('\n', args) + '\n');
+	exit(0);
+}
+
+if (cmd == 'joiner_args') {
+	let cfg = iptv.load_config(u);
+	let up = cfg.uplink;
+	let m2 = cfg.hw_m2u;
+	if (up.mode != 'l3_fusion' || !m2.enabled || !m2.auto_joiner)
+		exit(0);
+	let pe = iptv.detect_pe_status();
+	if (!pe.driver_loaded || pe.wfo_managed)
+		exit(0);
+	let up_vid = up.upstream_tagged ? iptv.valid_vid(up.upstream_vid) : null;
+	let up_dev = up.upstream_tagged ? (up_vid ? ('pon0.' + up_vid) : '') : 'pon0';
+	if (up_dev == '')
+		exit(0);
+	let uniq = {};
+	let groups = [];
+	for (let r in m2.rules) {
+		if (r.enabled && iptv.valid_mcast_ipv4(r.group_ip) && !(r.group_ip in uniq)) {
+			uniq[r.group_ip] = true;
+			push(groups, r.group_ip);
+		}
+	}
+	if (length(groups) == 0)
+		exit(0);
+	printf('%s %d %s\n', up_dev, iptv.clamp_int(m2.rejoin_interval, 0, 3600, 60), join(' ', groups));
+	exit(0);
+}
+
+if (cmd == 'apply' || cmd == 'boot') {
+	let cfg = iptv.load_config(u);
+	apply_kernel_sysctls(cfg);
+	let res = iptv.apply_pe_m2u_runtime(u);
+	print(sprintf('%J\n', res));
+	exit(0);
+}
+
+if (cmd == 'status') {
+	print(sprintf('%J\n', iptv.get_status(u)));
+	exit(0);
+}
+
+warn('Usage: rtl9617c-iptv-v2-apply <apply|boot|stop|status|msd_args|joiner_args>\n');
+exit(2);

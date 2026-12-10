@@ -1,0 +1,13 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+# Ensure IPTV v2 default UCI config exists and enable boot service.
+if [ ! -s /etc/config/rtl9617c_iptv_v2 ]; then
+	touch /etc/config/rtl9617c_iptv_v2
+fi
+
+if [ -x /etc/init.d/rtl9617c-iptv-v2 ]; then
+	/etc/init.d/rtl9617c-iptv-v2 enable 2>/dev/null || true
+fi
+
+exit 0

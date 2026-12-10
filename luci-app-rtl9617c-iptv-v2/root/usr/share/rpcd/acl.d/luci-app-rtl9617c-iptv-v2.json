@@ -1,0 +1,36 @@
+{
+	"luci-app-rtl9617c-iptv-v2": {
+		"description": "Grant access to RTL9617C IPTV v2 Fusion cockpit and hardware M2U engine",
+		"read": {
+			"ubus": {
+				"luci.rtl9617c-iptv-v2": [
+					"status",
+					"get_neighbors",
+					"export_m3u",
+					"preview_opt60"
+				]
+			},
+			"uci": [
+				"rtl9617c_iptv_v2"
+			]
+		},
+		"write": {
+			"ubus": {
+				"luci.rtl9617c-iptv-v2": [
+					"apply",
+					"save_proxy",
+					"save_m2u_config",
+					"save_m2u_rule",
+					"delete_m2u_rule",
+					"save_channel",
+					"delete_channel",
+					"import_v1",
+					"disable_all"
+				]
+			},
+			"uci": [
+				"rtl9617c_iptv_v2"
+			]
+		}
+	}
+}

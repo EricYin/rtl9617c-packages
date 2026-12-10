@@ -1,0 +1,71 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Hotplug sync for RTL9617C IPTV v2 interfaces (rp_filter=0, dual-VLAN bridge
+# flood guard, isolated ip4table leak-guard & static routes, daemon reload).
+
+[ "${ACTION:-}" = "ifup" ] || exit 0
+
+case "${INTERFACE:-}" in
+	iptv|iptv_mcast) ;;
+	*) exit 0 ;;
+esac
+
+MODE="$(uci -q get rtl9617c_iptv_v2.uplink.mode 2>/dev/null || echo off)"
+[ -n "$MODE" ] && [ "$MODE" != "off" ] || exit 0
+
+for d in default "${DEVICE:-}" br-iptv; do
+	[ -n "$d" ] && [ -w "/proc/sys/net/ipv4/conf/$d/rp_filter" ] && \
+		echo 0 > "/proc/sys/net/ipv4/conf/$d/rp_filter" 2>/dev/null || true
+done
+
+if [ "$MODE" = "dedicated" ] || [ "$MODE" = "single_line" ]; then
+	MCAST_VID="$(uci -q get rtl9617c_iptv_v2.uplink.mcast_vid 2>/dev/null || true)"
+	UP_VID="$(uci -q get rtl9617c_iptv_v2.uplink.upstream_vid 2>/dev/null || true)"
+	if [ -n "$MCAST_VID" ] && [ "$MCAST_VID" != "$UP_VID" ]; then
+		MDEV="pon0.$MCAST_VID"
+		if [ -d "/sys/class/net/br-iptv/brif/$MDEV" ]; then
+			[ -w "/sys/class/net/br-iptv/brif/$MDEV/isolated" ] && \
+				echo 1 > "/sys/class/net/br-iptv/brif/$MDEV/isolated" 2>/dev/null || true
+			[ -w "/sys/class/net/br-iptv/brif/$MDEV/unicast_flood" ] && \
+				echo 0 > "/sys/class/net/br-iptv/brif/$MDEV/unicast_flood" 2>/dev/null || true
+			[ -w "/sys/class/net/br-iptv/brif/$MDEV/learning" ] && \
+				echo 0 > "/sys/class/net/br-iptv/brif/$MDEV/learning" 2>/dev/null || true
+		fi
+	fi
+	exit 0
+fi
+
+if [ "$MODE" = "l3_fusion" ]; then
+	TABLE_ID="$(uci -q get rtl9617c_iptv_v2.uplink.ip4table 2>/dev/null || echo 108)"
+	case "$TABLE_ID" in
+		''|*[!0-9]*) TABLE_ID=108 ;;
+	esac
+	[ "$TABLE_ID" -ge 1 ] && [ "$TABLE_ID" -le 252 ] || TABLE_ID=108
+
+	ip -4 route replace unreachable default metric 65535 table "$TABLE_ID" 2>/dev/null || true
+
+	IGMP_VER="$(uci -q get rtl9617c_iptv_v2.http_proxy.igmp_version 2>/dev/null || echo 0)"
+	case "$IGMP_VER" in
+		2|3)
+			[ -n "${DEVICE:-}" ] && [ -w "/proc/sys/net/ipv4/conf/$DEVICE/force_igmp_version" ] && \
+				echo "$IGMP_VER" > "/proc/sys/net/ipv4/conf/$DEVICE/force_igmp_version" 2>/dev/null || true
+			;;
+	esac
+
+	L3_PROTO="$(uci -q get rtl9617c_iptv_v2.uplink.l3_proto 2>/dev/null || echo static)"
+	if [ "$INTERFACE" = "iptv" ] && [ "$L3_PROTO" = "static" ] && [ -n "${DEVICE:-}" ]; then
+		ST_CIDR="$(uci -q get rtl9617c_iptv_v2.uplink.l3_ipaddr 2>/dev/null || echo 10.254.254.2/30)"
+		ST_IP="${ST_CIDR%%/*}"
+		ST_GW="$(uci -q get rtl9617c_iptv_v2.uplink.l3_gateway 2>/dev/null || true)"
+		if [ -n "$ST_GW" ] && [ -n "$ST_IP" ]; then
+			ip -4 route replace "$ST_GW/32" dev "$DEVICE" scope link src "$ST_IP" table "$TABLE_ID" 2>/dev/null || true
+			ip -4 route replace default via "$ST_GW" dev "$DEVICE" src "$ST_IP" table "$TABLE_ID" 2>/dev/null || true
+		fi
+	fi
+
+	if [ -x /etc/init.d/rtl9617c-iptv-v2 ]; then
+		/etc/init.d/rtl9617c-iptv-v2 reload >/dev/null 2>&1 || true
+	fi
+fi
+
+exit 0

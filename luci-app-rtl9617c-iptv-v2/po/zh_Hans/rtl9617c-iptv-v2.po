@@ -1,0 +1,1196 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: luci-app-rtl9617c-iptv-v2 2.1.0\n"
+"PO-Revision-Date: 2026-12-08 22:20+0800\n"
+"Last-Translator: RTL9617C Team <dev@rtl9617c.local>\n"
+"Language-Team: Chinese (Simplified)\n"
+"Language: zh_Hans\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "(empty — Option 60 disabled)"
+msgstr "（空 — 已禁用 Option 60）"
+
+msgid "-- Or Pick Saved Channel --"
+msgstr "-- 或选择已保存频道 --"
+
+msgid "-- Pick Active LAN Device (Auto-fills IP, MAC & LDPID) --"
+msgstr "-- 选择在线局域网设备（自动填充 IP、MAC 与硬件端口）--"
+
+msgid "0% ARM CPU hardware 1-to-N UDP/RTP offload"
+msgstr "0% ARM CPU 硬件 1 对 N UDP/RTP 卸载"
+
+msgid "0% CPU"
+msgstr "0% CPU"
+
+msgid "1-to-N multicast-to-unicast packet rewrite on 800 MHz Taroko MIPS-I PE with RFC 1624 checksum update and optional 12-byte RTP header strip."
+msgstr "由 800 MHz Taroko MIPS-I 协处理器（PE）硬件完成 1 对 N 组播转单播报文改写，支持 RFC 1624 校验和增量更新与可选 12 字节 RTP 剥头。"
+
+msgid "4K Stable (4 MiB Ring / 512 KiB Precache)"
+msgstr "4K 稳流模式（4 MiB 环形缓冲 / 512 KiB 预缓存）"
+
+msgid "ASCII Vendor ID (e.g. CTCIPTV / CUIPTV)"
+msgstr "ASCII 厂商标识（如 CTCIPTV / CUIPTV）"
+
+msgid "ASIC MCE Replication"
+msgstr "ASIC MCE 硬件复制"
+
+msgid "Accepts raw hex bytes with optional 0x3c: prefix or colon separators."
+msgstr "支持原始十六进制字节，可带 0x3c: 前缀或冒号分隔。"
+
+msgid "Account Auth Template (Plain / MD5 / TLV)"
+msgstr "账号鉴权模板（明文 / MD5 / 二进制 TLV）"
+
+msgid "Actions"
+msgstr "操作"
+
+msgid "Active PE 0-CPU Hardware M2U Rules"
+msgstr "当前 PE 零 CPU 硬件 M2U 规则"
+
+msgid "Active Steers"
+msgstr "条引流生效"
+
+msgid "Active · 0% CPU"
+msgstr "运行中 · 0% CPU"
+
+msgid "Add & Program Rule"
+msgstr "添加并下发硬件规则"
+
+msgid "Add Channel"
+msgstr "添加频道"
+
+msgid "Add Hardware M2U Fan-Out Rule (Max 16)"
+msgstr "添加硬件 M2U 分发规则（最多 16 条）"
+
+msgid "Aggregate Throughput"
+msgstr "总输出码率"
+
+msgid "All LAN ports remain in br-lan; no IPTV bridge, proxy, or PE M2U rules active."
+msgstr "所有 LAN 口均保留在 br-lan 中；未启用 IPTV 网桥、代理或 PE M2U 硬件规则。"
+
+msgid "All settings remain synchronized with RTL9617C hardware multicast (mcast_hw) and IPTV v1."
+msgstr "所有设置均自动同步 RTL9617C 硬件组播引擎（mcast_hw）与 IPTV v1 配置状态。"
+
+msgid "All-in-One L3 Fusion"
+msgstr "全功能三层融合（推荐）"
+
+msgid "Any"
+msgstr "任意"
+
+msgid "Apply Configuration"
+msgstr "保存并应用配置"
+
+msgid "Apply Engine Settings"
+msgstr "应用引擎设置"
+
+msgid "Applying IPTV v2 will automatically disable QoS v2 WAN idle multicast drop so IPTV multicast streams can enter cleanly."
+msgstr "应用 IPTV v2 时将自动关闭 QoS v2 的 WAN 空闲组播丢弃规则，确保 IPTV 组播流正常进入。"
+
+msgid "Applying..."
+msgstr "正在应用..."
+
+msgid "Auth Payload Template"
+msgstr "鉴权载荷模板"
+
+msgid "Auth Vendor Prefix"
+msgstr "鉴权厂商前缀"
+
+msgid "Auth/IGMP"
+msgstr "认证/IGMP"
+
+msgid "Auto (Kernel Default)"
+msgstr "自动（内核默认）"
+
+msgid "Auto (OS Scheduler)"
+msgstr "自动（系统调度）"
+
+msgid "Auto IGMP Uplink Joiner"
+msgstr "自动上行 IGMP 保活订阅"
+
+msgid "Auto L3FE Re-inject (LDPID 25 / 0x19)"
+msgstr "L3FE 自动回注交换（LDPID 25 / 0x19）"
+
+msgid "Auto-Program L3FE CLS TCAM (WAN Slots 80-95)"
+msgstr "自动下发 L3FE CLS TCAM 引流规则（WAN 槽位 80-95）"
+
+msgid "Auto-build Option 61 from MAC (01+MAC)"
+msgstr "根据 MAC 自动生成 Option 61（01+MAC）"
+
+msgid "Automatically opened inbound from iptv zone in fw4."
+msgstr "启用 FCC 时自动在 fw4 中为 iptv 防火墙区域放行此 UDP 端口段。"
+
+msgid "Binary TLV (Vendor + User + MD5(user+pass))"
+msgstr "二进制 TLV（厂商前缀 + 账号 + MD5(账号+密码)）"
+
+msgid "Binary TLV (Vendor + User + Pass)"
+msgstr "二进制 TLV（厂商前缀 + 账号 + 明文密码）"
+
+msgid "Bind LAN Interface Only (Recommended Security Guard)"
+msgstr "仅监听局域网接口（推荐安全防护）"
+
+msgid "Bitrate"
+msgstr "码率"
+
+msgid "Bridge Multicast Querier"
+msgstr "网桥组播查询器"
+
+msgid "Bridge PON IPTV VLAN(s) directly to selected LAN port(s) for operator STBs requiring ISP DHCP/auth passthrough."
+msgstr "将 PON 侧 IPTV VLAN 直接二层硬件桥接至指定 LAN 口，适合需要运营商直接下发 DHCP/认证的原生机顶盒。"
+
+msgid "Buffer & Precache Profile"
+msgstr "缓冲与预缓存预设"
+
+msgid "Built-in"
+msgstr "内置"
+
+msgid "Built-in C11 Hub · FCC + RTSP + TS Precache"
+msgstr "内置 C11 轻量核心 · FCC 秒切台 + RTSP + TS 对齐预缓存"
+
+msgid "Built-in · Recommended"
+msgstr "内置 · 推荐"
+
+msgid "Bytes"
+msgstr "字节数"
+
+msgid "CLS Slot"
+msgstr "CLS 槽位"
+
+msgid "CPU Core Affinity Mask"
+msgstr "CPU 亲和性掩码"
+
+msgid "Carry Internet (untagged) and IPTV (802.1Q tagged VLAN) over one Ethernet cable to a smart switch or VLAN-aware router."
+msgstr "通过单根网线同时承载上网（无标签）与 IPTV（802.1Q VLAN 标签），适合对接网管交换机或支持 VLAN 的下级路由器。"
+
+msgid "Category"
+msgstr "分类"
+
+msgid "Channel Group"
+msgstr "频道组播组"
+
+msgid "Channel HTTP URL copied"
+msgstr "频道 HTTP 单播地址已复制"
+
+msgid "Channel Name"
+msgstr "频道名称"
+
+msgid "Channel added."
+msgstr "频道已添加。"
+
+msgid "China Mobile (VLAN 42 · DHCP)"
+msgstr "中国移动（VLAN 42 · DHCP）"
+
+msgid "China Telecom (VLAN 43 · Static)"
+msgstr "中国电信（VLAN 43 · 静态）"
+
+msgid "China Telecom Dual-VLAN (45 + 51 · Opt60/121)"
+msgstr "中国电信双 VLAN（45 + 51 · Opt60/121）"
+
+msgid "China Unicom (VLAN 3964 · Opt60/121)"
+msgstr "中国联通（VLAN 3964 · Opt60/121）"
+
+msgid "Choose how your ONT handles ISP IPTV VLANs. In All-in-One L3 Fusion mode, configure HTTP Unicast Proxy and PE 0-CPU M2U in the next tabs."
+msgstr "选择光猫处理运营商 IPTV VLAN 的拓扑方式。使用“全功能三层融合”模式后，可在后续标签页分别开启 HTTP 单播代理与 PE 零 CPU 硬件 M2U。"
+
+msgid "Classic"
+msgstr "经典"
+
+msgid "Classic OpenWrt UDP/RTP-to-HTTP relay (/rtp/ & /udp/) compatible with legacy playlists and players."
+msgstr "经典 OpenWrt UDP/RTP 转 HTTP 代理（/rtp/ 与 /udp/），兼容旧版播放列表与播放器。"
+
+msgid "Client IP"
+msgstr "客户端 IP"
+
+msgid "Clients"
+msgstr "客户端数"
+
+msgid "Clone STB MAC Address (Optional)"
+msgstr "克隆机顶盒 MAC 地址（可选）"
+
+msgid "Clone operator STB MAC on the IPTV VLAN when ISP binds DHCP/FCC to MAC."
+msgstr "当运营商将 DHCP/FCC 与机顶盒 MAC 绑定时，在 IPTV VLAN 上克隆该 MAC。"
+
+msgid "Configure in Tab 2"
+msgstr "在标签页 2 配置"
+
+msgid "Configure in Tab 3"
+msgstr "在标签页 3 配置"
+
+msgid "Configured"
+msgstr "已配置"
+
+msgid "Convert any ISP multicast address (rtp:// or udp://) into a LAN HTTP unicast stream URL with optional Telecom/Unicom FCC fast-zap server."
+msgstr "将任意运营商组播地址（rtp:// 或 udp://）转换为局域网 HTTP 单播播放地址，并支持附加电信/联通 FCC 秒切台服务器。"
+
+msgid "Converts ISP multicast RTP/UDP streams into reliable HTTP unicast streams ideal for Wi-Fi, Smart TVs, phones, and Apple TV."
+msgstr "将运营商组播 RTP/UDP 流转换为高可靠 HTTP/TCP 单播流，完美适配 Wi-Fi、智能电视、手机与 Apple TV。"
+
+msgid "Copied to clipboard"
+msgstr "已复制到剪贴板"
+
+msgid "Copy"
+msgstr "复制"
+
+msgid "Copy Alias"
+msgstr "复制别名"
+
+msgid "Copy Hex"
+msgstr "复制十六进制"
+
+msgid "Copy URL"
+msgstr "复制地址"
+
+msgid "Copy failed; please copy manually."
+msgstr "复制失败，请手动选中复制。"
+
+msgid "Custom Ring & Precache"
+msgstr "自定义环形缓冲与预缓存"
+
+msgid "DHCP (Telecom/Unicom Option 60 / 61 / 121)"
+msgstr "DHCP（电信/联通 Option 60 / 61 / 121 鉴权路由）"
+
+msgid "DHCP Option 12 Hostname"
+msgstr "DHCP Option 12 主机名"
+
+msgid "DHCP Option 60 Vendor ID"
+msgstr "DHCP Option 60 厂商标识"
+
+msgid "DHCP Requested Options (Option 55 / reqopts)"
+msgstr "DHCP 请求选项列表（Option 55 / reqopts）"
+
+msgid "Daemon PID / Uptime"
+msgstr "进程 PID / 运行时长"
+
+msgid "Dedicated STB Port"
+msgstr "独立 IPTV 专口"
+
+msgid "Dedicated STB Ports"
+msgstr "独立 IPTV 专口"
+
+msgid "Default 108; prevents IPTV default route from colliding with main WAN or TUN."
+msgstr "默认 108；防止 IPTV 默认路由劫持主 WAN 出口或与 TUN 代理冲突。"
+
+msgid "Default FCC Server (IP:PORT)"
+msgstr "默认 FCC 秒切台服务器（IP:端口）"
+
+msgid "Delete"
+msgstr "删除"
+
+msgid "Destination CIDR"
+msgstr "目标网段 (CIDR)"
+
+msgid "Direct 1-to-N UDP/RTP multicast-to-unicast offload bypassing ARM CPU completely"
+msgstr "完全绕过 ARM CPU 的 1 对 N UDP/RTP 组播转单播硬件卸载"
+
+msgid "Direct LAN1-4 bypasses L2FE completely; 0x19 auto-switches by DMAC."
+msgstr "直出 LAN1-4 完全绕过 L2FE 直达网口；0x19 由硬件按目标 MAC 自动交换。"
+
+msgid "Disable All"
+msgstr "全部关闭"
+
+msgid "Disable managed IPTV interfaces, restore any moved LAN ports back to br-lan, and stop IPTV proxies & PE M2U."
+msgstr "关闭托管 IPTV 接口，将已划出的 LAN 口归还 br-lan，并停止所有 IPTV 代理与 PE 硬件 M2U。"
+
+msgid "Disabled"
+msgstr "已关闭"
+
+msgid "Downstream 802.1p Priority (0-7)"
+msgstr "下行 802.1p 优先级（0-7）"
+
+msgid "Downstream Single-Line VLAN ID (1-4094)"
+msgstr "下行单线复用 VLAN ID（1-4094）"
+
+msgid "Drop Stalled / Slow Clients"
+msgstr "自动断开滞后/慢速客户端"
+
+msgid "Drops"
+msgstr "丢包"
+
+msgid "Egress Hardware Port (LDPID)"
+msgstr "硬件出端口（LDPID）"
+
+msgid "Enable HTTP/TCP Unicast Proxy"
+msgstr "启用 HTTP/TCP 单播代理"
+
+msgid "Enable L3 ASIC Multicast Proxy (omcproxy)"
+msgstr "启用三层 ASIC 硬件组播代理（omcproxy）"
+
+msgid "Enable PE 0-CPU Hardware M2U Offload"
+msgstr "启用 PE 零 CPU 硬件 M2U 卸载"
+
+msgid "Existing IPTV v1 Configuration Detected"
+msgstr "检测到现有 IPTV v1 配置"
+
+msgid "Export HTTP .m3u"
+msgstr "导出 HTTP 单播 .m3u"
+
+msgid "Export Multicast .m3u"
+msgstr "导出原生组播 .m3u"
+
+msgid "External M3U Playlist URL"
+msgstr "外部 M3U 播放列表地址"
+
+msgid "FCC / Delivery State"
+msgstr "FCC / 传输状态"
+
+msgid "FCC Fast Channel Switching (Auto-adds fw4 UDP Rule)"
+msgstr "FCC 快速换台（自动添加 fw4 UDP 放行规则）"
+
+msgid "FCC Fast Channel Switching (Auto-opens UDP 32000-52063)"
+msgstr "FCC 快速切台（自动放行 fw4 UDP 32000-52063）"
+
+msgid "FCC Fast-Burst"
+msgstr "FCC 单播突流"
+
+msgid "FCC Handshake Timeout (ms)"
+msgstr "FCC 握手超时 (ms)"
+
+msgid "FCC Path Alias"
+msgstr "FCC 路径别名"
+
+msgid "FCC Server IP:Port (Optional)"
+msgstr "FCC 服务器 IP:端口（可选）"
+
+msgid "FCC Syncing"
+msgstr "FCC 组播同步中"
+
+msgid "FCC UDP Port Range"
+msgstr "FCC UDP 监听端口范围"
+
+msgid "FCC stream URL copied to clipboard"
+msgstr "FCC 播放地址已复制到剪贴板"
+
+msgid "Failed to apply IPTV configuration."
+msgstr "应用 IPTV 配置失败。"
+
+msgid "Failed to save M2U rule."
+msgstr "保存 M2U 规则失败。"
+
+msgid "Failed to save M2U settings."
+msgstr "保存 M2U 引擎设置失败。"
+
+msgid "Failed to save proxy settings."
+msgstr "保存代理设置失败。"
+
+msgid "Fast Zap (2 MiB Ring / 128 KiB Precache)"
+msgstr "极速切台模式（2 MiB 环形缓冲 / 128 KiB 预缓存）"
+
+msgid "Force IGMPv2 (Recommended for Telecom/Unicom)"
+msgstr "强制 IGMPv2（电信/联通推荐）"
+
+msgid "Force IGMPv3"
+msgstr "强制 IGMPv3"
+
+msgid "Force Upstream IGMP Version"
+msgstr "强制上行 IGMP 版本"
+
+msgid "Full Featured"
+msgstr "全功能"
+
+msgid "Full-featured HTTP unicast delivery for Wi-Fi, Smart TVs, phones, and browsers using built-in rtl9617c-iptv-msd (FCC + RTSP) or rtp2httpd / msd_lite / udpxy."
+msgstr "面向 Wi-Fi、智能电视、手机与浏览器的完整 HTTP 单播转发方案，内置 rtl9617c-iptv-msd（FCC 秒切台 + RTSP），亦可选 rtp2httpd / msd_lite / udpxy。"
+
+msgid "HTTP Listen Port"
+msgstr "HTTP 监听端口"
+
+msgid "HTTP Unicast Proxy"
+msgstr "HTTP 单播代理"
+
+msgid "HTTP Unicast Proxy configuration saved and applied."
+msgstr "HTTP 单播代理配置已保存并生效。"
+
+msgid "HTTP Unicast URL"
+msgstr "HTTP 单播地址"
+
+msgid "HTTP multicast-to-unicast relay"
+msgstr "HTTP 组播转单播代理"
+
+msgid "HTTP/TCP Unicast Proxy & Channels"
+msgstr "HTTP/TCP 单播代理与频道管理"
+
+msgid "HTTP/TCP Unicast Proxy Engine"
+msgstr "HTTP/TCP 单播代理引擎"
+
+msgid "HTTP/TCP Unicast Proxy requires \"All-in-One L3 Fusion\" mode on the Overview & Topology tab so the router has an L3 IPTV uplink interface."
+msgstr "HTTP/TCP 单播代理需要先在“总览与拓扑”页切换为“全功能三层融合”模式，以提供三层 IPTV 上行接口。"
+
+msgid "HW Action"
+msgstr "硬件动作"
+
+msgid "HW MCE Active"
+msgstr "硬件 MCE 已激活"
+
+msgid "HW MCE Standby"
+msgstr "硬件 MCE 待命"
+
+msgid "HW Only"
+msgstr "纯硬件转发"
+
+msgid "HW Ports"
+msgstr "硬件出端口"
+
+msgid "HW Slot"
+msgstr "硬件槽位"
+
+msgid "Hardware M2U rule saved and programmed to PE."
+msgstr "硬件 M2U 规则已保存并下发至 PE 协处理器。"
+
+msgid "Hardware redirects UDP multicast straight to PE0/PE1"
+msgstr "由 L3FE 硬件直接将 UDP 组播牵引至 PE0/PE1"
+
+msgid "High-efficiency C proxy with FCC fast channel switching, RTSP timeshift, MSG_ZEROCOPY send, M3U auto-rewrite, and built-in Web /player & /status."
+msgstr "高性能 C 语言代理，原生支持 FCC 秒切换台、RTSP 回看、MSG_ZEROCOPY 零拷贝发送、M3U 自动改写与内置 Web /player 播放器及 /status 监控。"
+
+msgid "Host"
+msgstr "主机上送"
+
+msgid "IGMP Joiner Refresh Interval (sec)"
+msgstr "IGMP 订阅刷新周期（秒）"
+
+msgid "IGMP Membership Keeper"
+msgstr "IGMP 上行保活订阅"
+
+msgid "IGMP Query / Rejoin Interval (sec)"
+msgstr "IGMP 查询 / 重加组周期（秒）"
+
+msgid "IGMP Snooping"
+msgstr "IGMP 监听（Snooping）"
+
+msgid "IPTV Auth Account / User"
+msgstr "IPTV 鉴权账号 / 用户名"
+
+msgid "IPTV Auth Password"
+msgstr "IPTV 鉴权密码"
+
+msgid "IPTV DHCP Lease IP"
+msgstr "IPTV DHCP 租约 IP"
+
+msgid "IPTV Gateway"
+msgstr "IPTV 网关"
+
+msgid "IPTV Pipeline Disabled"
+msgstr "IPTV 转发管线已关闭"
+
+msgid "IPTV v2 Fusion"
+msgstr "IPTV v2 融合"
+
+msgid "IPTV v2 Hardware Fusion Cockpit"
+msgstr "IPTV v2 硬件融合控制台"
+
+msgid "IPTV v2 services disabled and LAN ports restored."
+msgstr "IPTV v2 服务已关闭，所有 LAN 口已恢复。"
+
+msgid "IPTV v2 uplink & topology configuration applied successfully."
+msgstr "IPTV v2 上行与拓扑配置已成功应用。"
+
+msgid "ISP IPTV username"
+msgstr "运营商 IPTV 账号"
+
+msgid "ISP Quick Presets"
+msgstr "运营商快捷模板"
+
+msgid "Idle"
+msgstr "空闲"
+
+msgid "Import from IPTV v1"
+msgstr "一键导入 IPTV v1 配置"
+
+msgid "Imported IPTV v1 settings; review and click Apply Configuration."
+msgstr "已导入 IPTV v1 配置，请核对参数后点击“保存并应用配置”。"
+
+msgid "In"
+msgstr "入帧"
+
+msgid "Includes 121 (RFC 3442) and 249 (MS Classless Routes) for Telecom/Unicom IPTV."
+msgstr "包含 121 (RFC 3442) 与 249 (MS 无类静态路由)，用于电信/联通 IPTV 鉴权与 EPG 路由下发。"
+
+msgid "Initial 188B MPEG-TS 0x47-aligned burst sent to new clients."
+msgstr "新客户端接入时立即下发的 188B MPEG-TS 0x47 帧对齐预缓存突流。"
+
+msgid "Inspect live FCC bursts and active LAN clients"
+msgstr "查看实时 FCC 秒切台状态与活跃局域网客户端"
+
+msgid "Install rtl9617c-pe-offload (v3.2.0+) to enable Taroko PE0/PE1 0% ARM CPU hardware M2U offload."
+msgstr "请安装 rtl9617c-pe-offload（v3.2.0+）以启用 Taroko PE0/PE1 零 ARM CPU 硬件 M2U 卸载。"
+
+msgid "Installed"
+msgstr "已安装"
+
+msgid "Instant Unicast URL Generator"
+msgstr "单播地址即时生成器"
+
+msgid "Interfaces"
+msgstr "进出接口"
+
+msgid "Invalid Option 60 settings"
+msgstr "Option 60 参数无效"
+
+msgid "Invalid channel details."
+msgstr "频道参数无效。"
+
+msgid "Isolated Only (No WAN Hijack)"
+msgstr "仅隔离表（防劫持主 WAN）"
+
+msgid "Isolated Routing Table ID (ip4table)"
+msgstr "隔离路由表编号 (ip4table)"
+
+msgid "Isolated Table / DNS"
+msgstr "隔离路由表 / DNS"
+
+msgid "Isolated routing table keeps IPTV leases from hijacking your main WAN or TUN proxy while exposing EPG/auth/FCC subnets cleanly."
+msgstr "独立隔离路由表可防止 IPTV 租约劫持主宽带或 TUN 代理，同时精准放通 EPG、鉴权与 FCC 服务器网段。"
+
+msgid "Keeps upstream OLT streaming while CLS bypasses ARM"
+msgstr "维持 OLT 上行组播推流，同时由 CLS 绕过 ARM CPU"
+
+msgid "L2 ASIC"
+msgstr "二层硬件"
+
+msgid "L2 ASIC Bridge (br-iptv · mcast_hw=1)"
+msgstr "二层 ASIC 硬件网桥（br-iptv · mcast_hw=1）"
+
+msgid "L2 MDB"
+msgstr "二层 MDB"
+
+msgid "L2 MDB Group"
+msgstr "二层 MDB 组播组"
+
+msgid "L2 Single-Line 802.1Q Multiplex (br-iptv)"
+msgstr "二层单线 802.1Q VLAN 复用（br-iptv）"
+
+msgid "L3 Flows"
+msgstr "三层硬件流"
+
+msgid "L3 Fusion Uplink Required"
+msgstr "需要启用三层融合上行"
+
+msgid "L3 Uplink Authentication Protocol"
+msgstr "三层上行认证协议"
+
+msgid "L3FE CLS TCAM (Slots 80-95)"
+msgstr "L3FE CLS TCAM（槽位 80-95）"
+
+msgid "L3FE CLS TCAM Hardware Redirect Slots (WAN 80-95)"
+msgstr "L3FE CLS TCAM 硬件引流槽位（WAN 80-95）"
+
+msgid "Lane 1 · L3 ASIC Multicast (omcproxy + L3FE MCE)"
+msgstr "通道 1 · 三层 ASIC 硬件组播（omcproxy + L3FE MCE）"
+
+msgid "Lane 2 · HTTP/TCP Unicast Proxy"
+msgstr "通道 2 · HTTP/TCP 单播代理"
+
+msgid "Lane 3 · Taroko PE 0-CPU Hardware M2U (CLS -> PE -> DMA LSO)"
+msgstr "通道 3 · Taroko PE 零 CPU 硬件 M2U（CLS -> PE -> DMA LSO）"
+
+msgid "Last Lease Event"
+msgstr "最近租约事件"
+
+msgid "Leased"
+msgstr "已获取租约"
+
+msgid "Leave empty for open LAN access"
+msgstr "留空表示局域网内免令牌直接访问"
+
+msgid "Leave empty for proto none (or e.g. 10.254.254.6/30)"
+msgstr "留空则使用无地址模式 (proto none)，或填如 10.254.254.6/30"
+
+msgid "Leave empty for single VLAN (e.g. 51)"
+msgstr "单 VLAN 留空（双 VLAN 如 51）"
+
+msgid "Leave empty or enter hex/text"
+msgstr "留空或输入十六进制/文本"
+
+msgid "Lightweight"
+msgstr "轻量"
+
+msgid "Live"
+msgstr "实时运行中"
+
+msgid "Live ASIC Multicast Telemetry (L3FE MCE & L2 MDB)"
+msgstr "实时 ASIC 硬件组播遥测（L3FE MCE 与 L2 MDB）"
+
+msgid "Live DHCP Lease & Option 121/249 Auth Routes"
+msgstr "实时 DHCP 租约与 Option 121/249 鉴权路由"
+
+msgid "Live Data-Plane Architecture"
+msgstr "实时数据面转发拓扑"
+
+msgid "Live MSD Stream Hub & FCC Fast-Zap Telemetry"
+msgstr "实时 MSD 流媒体中心与 FCC 秒切台遥测"
+
+msgid "M2U Online · 0% CPU"
+msgstr "M2U 在线 · 0% CPU"
+
+msgid "MCE"
+msgstr "MCE"
+
+msgid "MCGID"
+msgstr "MCGID"
+
+msgid "MSD Status Page"
+msgstr "MSD 状态页"
+
+msgid "MSG_ZEROCOPY Send"
+msgstr "MSG_ZEROCOPY 零拷贝发送"
+
+msgid "Main Table Policy"
+msgstr "主表同步策略"
+
+msgid "Maintain favorite channels and export one-click HTTP Unicast or Raw Multicast .m3u playlists."
+msgstr "维护常用频道列表，一键导出 HTTP 单播版或原生组播版 .m3u 播放列表。"
+
+msgid "Match Dst / Port"
+msgstr "匹配目的 IP / 端口"
+
+msgid "Max Concurrent Clients"
+msgstr "最大并发客户端数"
+
+msgid "Member Ports"
+msgstr "成员端口"
+
+msgid "Multicast"
+msgstr "组播 VLAN"
+
+msgid "Multicast / IGMP / FCC Interfaces"
+msgstr "组播 / IGMP / FCC 绑定接口"
+
+msgid "Multicast Flow (Src -> Group)"
+msgstr "组播流（源 -> 组播组）"
+
+msgid "Multicast Group IP"
+msgstr "组播组 IP"
+
+msgid "Multicast Rejoin Interval (sec)"
+msgstr "组播定期重加组间隔（秒）"
+
+msgid "Multicast Source"
+msgstr "组播源地址"
+
+msgid "Multicast UDP Port"
+msgstr "组播 UDP 端口"
+
+msgid "Multicast VLAN 802.1p Priority (PCP 0-7)"
+msgstr "组播 VLAN 802.1p 优先级 (PCP 0-7)"
+
+msgid "Multicast VLAN Static IPv4 (Optional)"
+msgstr "组播 VLAN 静态 IPv4（可选）"
+
+msgid "Multiple rules sharing the same Multicast Group IP:Port automatically fan out 1-to-N in PE hardware using a single CLS TCAM slot."
+msgstr "多条共享同一组播 IP:端口 的规则将自动在 PE 硬件内 1 对 N 分发，仅占用 1 个 CLS TCAM 槽位。"
+
+msgid "Must differ from Internet WAN VLAN"
+msgstr "不可与宽带上网 WAN VLAN 冲突"
+
+msgid "Name"
+msgstr "名称"
+
+msgid "Native rtp:// / udp:// multicast to STB, Kodi, VLC across LAN"
+msgstr "面向机顶盒、Kodi、VLC 的局域网原生 rtp:// / udp:// 硬件组播"
+
+msgid "Next-Hop Gateway"
+msgstr "下一跳网关"
+
+msgid "No IPTV v1 configuration found."
+msgstr "未找到可导入的 IPTV v1 配置。"
+
+msgid "No L3FE CLS TCAM M2U redirect slots active in WAN 80-95."
+msgstr "WAN 80-95 槽位当前无生效的 L3FE CLS TCAM 引流规则。"
+
+msgid "No Option 121 / 249 classless static routes received yet."
+msgstr "尚未收到运营商下发的 Option 121 / 249 无类静态路由。"
+
+msgid "No PE 0-CPU M2U rules configured yet."
+msgstr "尚未配置 PE 零 CPU 硬件 M2U 规则。"
+
+msgid "No active L2 MDB multicast groups learned."
+msgstr "当前无学习到的二层 MDB 组播组。"
+
+msgid "No active L3 hardware multicast flows right now."
+msgstr "当前无活跃的三层硬件组播流。"
+
+msgid "No active channels streaming right now. Open a stream URL in any player to see FCC & bitrate telemetry."
+msgstr "当前暂无活跃播放频道。在任意播放器中打开单播地址即可查看实时 FCC 与码率遥测。"
+
+msgid "No connected HTTP streaming clients."
+msgstr "当前暂无已连接的 HTTP 播放客户端。"
+
+msgid "No saved channels yet. Add channels above to export ready-to-use .m3u playlists."
+msgstr "尚未保存频道。在上方添加频道后即可一键导出即用型 .m3u 播放列表。"
+
+msgid "None"
+msgstr "无"
+
+msgid "None (Standard DHCP)"
+msgstr "无（标准 DHCP）"
+
+msgid "None selected"
+msgstr "未选择"
+
+msgid "Not Installed"
+msgstr "未安装"
+
+msgid "Off"
+msgstr "关闭"
+
+msgid "Open Web Player"
+msgstr "打开网页播放器"
+
+msgid "Operator IPTV VLAN on pon0"
+msgstr "pon0 上的运营商 IPTV VLAN"
+
+msgid "Option 60 Auth Algorithm"
+msgstr "Option 60 鉴权算法"
+
+msgid "Option 60 Authentication Mode"
+msgstr "Option 60 鉴权模式"
+
+msgid "Option 60 Hex Bytes (0x3c)"
+msgstr "Option 60 十六进制字节 (0x3c)"
+
+msgid "Option 60 hex copied"
+msgstr "Option 60 十六进制载荷已复制"
+
+msgid "Option 61 Client ID (Optional Hex or Text)"
+msgstr "Option 61 客户端标识（可选十六进制或文本）"
+
+msgid "Optional"
+msgstr "可选"
+
+msgid "Optional (e.g. 4)"
+msgstr "可选（例如 4）"
+
+msgid "Optional Access Token (?token=...)"
+msgstr "可选访问令牌 (?token=...)"
+
+msgid "Optional Access Token (r2h-token)"
+msgstr "可选访问令牌（r2h-token）"
+
+msgid "Optional QoS priority mark on upstream IPTV VLAN frames."
+msgstr "可选：为上行 IPTV VLAN 报文打上 802.1p 优先级标记。"
+
+msgid "Optional STB hostname"
+msgstr "可选：伪装机顶盒主机名"
+
+msgid "Optional gateway (isolated to ip4table)"
+msgstr "可选网关（仅写入隔离路由表 ip4table）"
+
+msgid "Optional third-party lightweight relays"
+msgstr "可选第三方轻量代理后端"
+
+msgid "Overview & Topology"
+msgstr "总览与拓扑"
+
+msgid "PE 0-CPU M2U"
+msgstr "PE 零 CPU 硬件 M2U"
+
+msgid "PE 0-CPU M2U engine settings saved and applied."
+msgstr "PE 零 CPU 硬件 M2U 引擎设置已保存并应用。"
+
+msgid "PE Packets / Bytes"
+msgstr "PE 硬件包数 / 字节"
+
+msgid "PE Util"
+msgstr "PE 负载"
+
+msgid "PE0 (LDPID 0x14)"
+msgstr "PE0（LDPID 0x14）"
+
+msgid "PE0/PE1 Currently Owned by Wireless WFO"
+msgstr "PE0/PE1 当前正由无线 WFO 占用"
+
+msgid "PE0/PE1 owned by wireless WFO; use HTTP proxy + ASIC MCE"
+msgstr "PE0/PE1 正用于无线 WFO；请使用 HTTP 单播代理 + ASIC MCE"
+
+msgid "PE1 (Recommended — leaves PE0 free for FQ-CoDel)"
+msgstr "PE1（推荐 — 将 PE0 留给 FQ-CoDel 队列调度）"
+
+msgid "PON Optical Uplink"
+msgstr "PON 光口上行"
+
+msgid "PPPoE"
+msgstr "PPPoE 拨号"
+
+msgid "PPPoE Password"
+msgstr "PPPoE 密码"
+
+msgid "PPPoE Username"
+msgstr "PPPoE 账号"
+
+msgid "Packets"
+msgstr "报文数"
+
+msgid "Path"
+msgstr "路径"
+
+msgid "Pending"
+msgstr "待激活"
+
+msgid "Per-channel shared ring buffer (auto-rounded to power of 2)."
+msgstr "每频道共享环形缓冲区大小（自动对齐至 2 的幂）。"
+
+msgid "Per-rule live hardware counters read directly from Taroko PE coherent shared memory."
+msgstr "直接从 Taroko PE 一致性共享内存读取的每条规则实时硬件计数。"
+
+msgid "Periodic IGMP membership refresh (0 = kernel query-driven only)."
+msgstr "定期主动刷新 IGMP 订阅（0 表示仅由内核响应 OLT 查询）。"
+
+msgid "Placeholders: {vendor} {user} {pass} {md5_pass} {md5_user_pass} {md5_colon} {mac} {mac_raw} {ts}"
+msgstr "可用占位符：{vendor} {user} {pass} {md5_pass} {md5_user_pass} {md5_colon} {mac} {mac_raw} {ts}"
+
+msgid "Play channels directly in any LAN browser"
+msgstr "在任意局域网浏览器中直接播放直播频道"
+
+msgid "Player endpoint"
+msgstr "播放器接收地址"
+
+msgid "Port"
+msgstr "端口"
+
+msgid "Preserves existing PE features (FQ-CoDel, SRv6, Direct-RX) on the selected core."
+msgstr "自动保留所选 PE 核心上已开启的其他功能（FQ-CoDel、SRv6、Direct-RX）。"
+
+msgid "Preset loaded; review VLAN ID and click Apply Configuration."
+msgstr "已套用运营商模板，请核对 VLAN ID 后点击“保存并应用配置”。"
+
+msgid "Preview Option 60 Hex"
+msgstr "预览 Option 60 十六进制"
+
+msgid "Preview failed"
+msgstr "预览失败"
+
+msgid "Proto"
+msgstr "协议"
+
+msgid "Protocol"
+msgstr "协议"
+
+msgid "Proxy Status"
+msgstr "代理状态页"
+
+msgid "QoS v2 Idle Multicast Drop (CLS 111) Detected"
+msgstr "检测到 QoS v2 空闲组播丢弃规则（CLS 111）"
+
+msgid "Quick Web Tools"
+msgstr "网页快捷入口"
+
+msgid "Quick-Fill Channel"
+msgstr "快捷选择已保存频道"
+
+msgid "Quick-Fill LAN Receiver"
+msgstr "快捷选择局域网接收设备"
+
+msgid "RTL9617C ASIC Hardware Multicast (mcast_hw=1)"
+msgstr "RTL9617C ASIC 硬件组播加速（mcast_hw=1）"
+
+msgid "RTP Strip ON (MPEG-TS)"
+msgstr "已开启 RTP 剥头（纯 MPEG-TS）"
+
+msgid "RTSP Timeshift / Playback"
+msgstr "RTSP 时移 / 回看支持"
+
+msgid "RTSP Timeshift / Playback (/rtsp/...)"
+msgstr "RTSP 回看 / 点播代理 (/rtsp/...)"
+
+msgid "RTSP User-Agent"
+msgstr "RTSP User-Agent 标识"
+
+msgid "Raw Hex Payload (0x3c)"
+msgstr "原始十六进制载荷 (0x3c)"
+
+msgid "Raw RTP/UDP"
+msgstr "原始 RTP/UDP"
+
+msgid "Real-time hardware multicast replication groups offloaded by RTL9617C L3FE / L2FE silicon."
+msgstr "由 RTL9617C L3FE / L2FE 芯片硬件卸载的实时组播复制流表。"
+
+msgid "Real-time view of active multicast/FCC channel hubs, bitrate, and connected LAN viewers served by rtl9617c-iptv-msd."
+msgstr "实时展示 rtl9617c-iptv-msd 当前服务的活跃组播/FCC 频道、码率以及局域网在线观众。"
+
+msgid "Recommended"
+msgstr "推荐"
+
+msgid "Recommended 30s to prevent ISP multicast timeout drops."
+msgstr "推荐 30 秒，可避免部分运营商组播超时断流。"
+
+msgid "Refresh LAN Devices"
+msgstr "刷新局域网设备"
+
+msgid "Refreshed LAN ARP & bridge FDB table."
+msgstr "已刷新局域网 ARP 与网桥 FDB 设备列表。"
+
+msgid "Relative URLs in Rewritten M3U"
+msgstr "改写 M3U 时使用相对路径"
+
+msgid "Ring Buffer / TS Precache"
+msgstr "环形缓冲 / TS 预缓存"
+
+msgid "Ring Buffer Size (KiB)"
+msgstr "环形缓冲区大小 (KiB)"
+
+msgid "Routing Table"
+msgstr "路由表"
+
+msgid "Rule"
+msgstr "规则"
+
+msgid "Rule Label"
+msgstr "规则备注名"
+
+msgid "Running"
+msgstr "运行中"
+
+msgid "Save & Apply Proxy"
+msgstr "保存并应用代理"
+
+msgid "Saved (leave empty to keep)"
+msgstr "已保存（留空则保持不变）"
+
+msgid "Saved Channels & M3U Playlist Exporter"
+msgstr "常用频道管理与 M3U 播放列表导出"
+
+msgid "Saving..."
+msgstr "正在保存..."
+
+msgid "Select Dedicated STB LAN Port(s)"
+msgstr "选择独立 IPTV 机顶盒 LAN 口"
+
+msgid "Select Single-Line Trunk LAN Port(s)"
+msgstr "选择单线复用 LAN 口"
+
+msgid "Select a mode below to enable IPTV"
+msgstr "请在下方选择一种模式以启用 IPTV"
+
+msgid "Selected ports are moved out of br-lan into br-iptv (at least one port stays in br-lan)."
+msgstr "所选网口将从 br-lan 移入 br-iptv（系统会强制保留至少 1 个 LAN 口防止失联）。"
+
+msgid "Selected ports remain in br-lan for Internet while carrying tagged IPTV VLAN."
+msgstr "所选网口继续保留在 br-lan 正常上网，同时叠加输出带标签的 IPTV VLAN。"
+
+msgid "Separate Multicast VLAN (Optional Dual-VLAN)"
+msgstr "独立组播 VLAN（双 VLAN 可选）"
+
+msgid "Single-Line VLAN"
+msgstr "单线复用（VLAN）"
+
+msgid "Software Only"
+msgstr "仅软件转发"
+
+msgid "Source Multicast"
+msgstr "原始组播源"
+
+msgid "Source Multicast IP (224.0.0.0/4)"
+msgstr "源组播组 IP（224.0.0.0/4）"
+
+msgid "Source Multicast UDP Port"
+msgstr "源组播 UDP 端口"
+
+msgid "Source Protocol"
+msgstr "源协议"
+
+msgid "Standby"
+msgstr "待命"
+
+msgid "Static IPv4 (Dummy / Operator Static)"
+msgstr "静态 IPv4（伪 IP / 运营商静态地址）"
+
+msgid "Static IPv4 CIDR Address"
+msgstr "静态 IPv4 CIDR 地址"
+
+msgid "Static IPv4 Gateway (Optional)"
+msgstr "静态 IPv4 网关（可选）"
+
+msgid "Status Dashboard Path"
+msgstr "状态监控页路径"
+
+msgid "Stopped"
+msgstr "已停止"
+
+msgid "Stream Target"
+msgstr "播放流目标"
+
+msgid "Stream URL copied to clipboard"
+msgstr "播放地址已复制到剪贴板"
+
+msgid "Strict Requested Options Only (defaultreqopts=0)"
+msgstr "严格仅请求指定选项 (defaultreqopts=0)"
+
+msgid "Strip 12-byte RTP Header in PE (outputs pure MPEG-TS over UDP for VLC/PotPlayer/FFmpeg)"
+msgstr "在 PE 硬件中剥离 12 字节 RTP 头部（输出纯 UDP MPEG-TS，供 VLC/PotPlayer/FFmpeg 直接播放）"
+
+msgid "Subscribed"
+msgstr "已订阅"
+
+msgid "Supports FCC, RTSP, Zero-Copy, Web /player"
+msgstr "支持 FCC、RTSP、零拷贝与内置 Web /player"
+
+msgid "Switch Uplink to \"All-in-One L3 Fusion\" to Activate"
+msgstr "请先将上行模式切换为“全功能三层融合”以激活"
+
+msgid "Sync Option 121/249 Routes to Main Table (LAN EPG / Auth / FCC)"
+msgstr "将 Option 121/249 路由同步至主路由表（供局域网访问 EPG/鉴权/FCC）"
+
+msgid "Synced to Main (metric 208)"
+msgstr "已同步主表 (metric 208)"
+
+msgid "TS Alignment Precache Burst (KiB)"
+msgstr "TS 帧对齐预缓存突流 (KiB)"
+
+msgid "Table Isolated"
+msgstr "仅隔离表可见"
+
+msgid "Target Client MAC"
+msgstr "目标终端 MAC 地址"
+
+msgid "Target LAN Unicast IP"
+msgstr "目标局域网单播 IP"
+
+msgid "Target Packet Engine Core"
+msgstr "目标 PE 协处理器核心"
+
+msgid "Target Unicast UDP Port"
+msgstr "目标单播 UDP 端口"
+
+msgid "Taroko PE 0% CPU Hardware M2U"
+msgstr "Taroko PE 零 CPU 硬件 M2U"
+
+msgid "Taroko PE 0-CPU Hardware M2U Engine"
+msgstr "Taroko PE 零 CPU 硬件组播转单播引擎"
+
+msgid "Telecom / Unicom DHCP Option 60 / 61 / 121 Auth & Routing"
+msgstr "电信 / 联通 DHCP Option 60 / 61 / 121 鉴权与路由"
+
+msgid "Template MD5(pass)"
+msgstr "模板 MD5(密码)"
+
+msgid "Template MD5(user+pass)"
+msgstr "模板 MD5(账号+密码)"
+
+msgid "Template Plain Text"
+msgstr "模板明文拼接"
+
+msgid "Terminate IPTV at L3 with Telecom/Unicom Option 60/121 auth & isolated routing, L3 ASIC Multicast, built-in MSD/FCC HTTP Proxy, and PE 0-CPU M2U."
+msgstr "在光猫三层终结 IPTV，完整支持电信/联通 Option 60/121 鉴权与隔离路由、L3 硬件组播、内置 MSD/FCC 秒切台 HTTP 代理以及 PE 0-CPU 硬件单播。"
+
+msgid "This wireless ONT runs pe-radio.bin on PE0/PE1 to accelerate Wi-Fi 6/7. PE 0-CPU M2U is available on wired ONTs (e.g. PT1500) or after switching PE mode to Wired Offload in the PE Dashboard."
+msgstr "当前无线光猫在 PE0/PE1 上运行 pe-radio.bin 加速 Wi-Fi 6/7。PE 零 CPU 硬件 M2U 可在有线光猫（如 PT1500）上直接使用，或在 PE 控制台切换为有线卸载模式后启用。"
+
+msgid "Topology & Uplink Wizard"
+msgstr "拓扑与上行配置向导"
+
+msgid "Transferred"
+msgstr "已传输流量"
+
+msgid "True 0% ARM CPU multicast-to-unicast offload: L3FE CLS TCAM -> L3QM Direct-RX -> 800 MHz Taroko PE0/PE1 1-to-N rewrite -> DMA LSO wire TX."
+msgstr "真正的 0% ARM CPU 硬件组播转单播：L3FE CLS TCAM -> L3QM 直通 RX -> 800 MHz Taroko PE0/PE1 1 对 N 改写 -> DMA LSO 线速直发。"
+
+msgid "Type"
+msgstr "类型"
+
+msgid "UDP Receive Buffer (Bytes)"
+msgstr "UDP 接收缓冲区大小（字节）"
+
+msgid "Ultra-lightweight multi-stream UDP-to-HTTP daemon (/udp/<group>:<port>) optimized for minimal RAM footprint."
+msgstr "超轻量多路 UDP 转 HTTP 服务（/udp/<group>:<port>），适合极致内存占用场景。"
+
+msgid "Unicast Target"
+msgstr "单播目标终端"
+
+msgid "Unites Telecom/Unicom Option 60/121 auth & isolated routing, L2/L3 ASIC hardware multicast, built-in MSD/FCC HTTP unicast proxy, and Taroko PE 0% ARM CPU hardware M2U."
+msgstr "融合电信/联通 Option 60/121 鉴权路由、L2/L3 芯片硬件组播、内置 MSD/FCC 秒切台 HTTP 代理与 Taroko PE 0% ARM CPU 硬件组播转单播。"
+
+msgid "Uplink"
+msgstr "上行接口"
+
+msgid "Uplink & Control"
+msgstr "上行与控制面"
+
+msgid "Upstream 802.1p Priority (PCP 0-7)"
+msgstr "上行 802.1p 优先级（PCP 0-7）"
+
+msgid "Upstream IPTV VLAN ID (1-4094)"
+msgstr "上行 IPTV VLAN ID（1-4094）"
+
+msgid "Upstream PON 802.1Q VLAN Tagged"
+msgstr "PON 上行启用 802.1Q VLAN 标签"
+
+msgid "Upstream multicast and FCC interfaces are automatically bound from your Overview uplink VLANs."
+msgstr "上行组播接口与 FCC 接口将自动跟随“总览与拓扑”页配置的 IPTV VLAN。"
+
+msgid "Uptime"
+msgstr "在线时长"
+
+msgid "Used when ISP sends IGMP/auth on one VLAN and RTP multicast on another."
+msgstr "适用于运营商将认证/IGMP 与 RTP 组播数据拆分在两个不同 VLAN 的场景。"
+
+msgid "Used when client URL omits ?fcc=; falls back to multicast in 450ms if unreachable."
+msgstr "客户端 URL 未携带 ?fcc= 时自动使用；若 450ms 内无响应则无缝回退至原生组播。"
+
+msgid "VID"
+msgstr "VID"
+
+msgid "VLAN"
+msgstr "VLAN"
+
+msgid "Visual overview of active PON uplink and hardware/software multicast-to-unicast lanes."
+msgstr "直观展示当前 PON 上行及各路软硬件组播/单播转发通道的实时状态。"
+
+msgid "WFO"
+msgstr "WFO"
+
+msgid "WFO Owned"
+msgstr "WFO 占用"
+
+msgid "Waiting for lease..."
+msgstr "等待获取租约..."
+
+msgid "Web Player Path"
+msgstr "网页播放器路径"
+
+msgid "Wi-Fi WFO"
+msgstr "无线 WFO"
+
+msgid "Wi-Fi phones, Apple TV, Smart TVs, Web Player · FCC Fast Zap + RTSP"
+msgstr "Wi-Fi 手机、Apple TV、智能电视、网页播放器 · FCC 秒切台 + RTSP"
+
+msgid "Worker Processes (1-8)"
+msgstr "工作进程数（1-8）"
+
+msgid "You can pre-configure PE M2U rules below; they activate automatically once Overview & Topology mode is set to All-in-One L3 Fusion."
+msgstr "您可在下方预先添加 PE M2U 规则；当“总览与拓扑”切换为“全功能三层融合”后会自动激活下发。"
+
+msgid "Your router already has IPTV v1 configured in pon.iptv. Click \"Import from IPTV v1\" above to migrate settings in one click."
+msgstr "检测到您的路由器已在 pon.iptv 中配置了 IPTV v1，点击上方“一键导入 IPTV v1 配置”即可无缝迁移。"
+
+msgid "Zero-dependency C11 stream hub with China Telecom/Unicom FCC fast channel switching, RTSP playback, 188B TS alignment precache, and dual-VLAN separation."
+msgstr "零依赖内置 C11 轻量流媒体核心，原生支持电信/联通 FCC 秒切台、RTSP 回看、188B TS 帧对齐预缓存及双 VLAN 分离。"
+
+msgid "ch"
+msgstr "频道"
+
+msgid "clients"
+msgstr "客户端"
+
+msgid "e.g. LivingRoom-4K"
+msgstr "例如：客厅电视-4K"
+
+msgid "routes"
+msgstr "条路由"
+
+msgid "rtl9617c-iptv-msd is not running. Enable proxy and click Save & Apply Proxy below."
+msgstr "rtl9617c-iptv-msd 未运行。请勾选启用代理并点击下方「保存并应用代理」。"
+
+msgid "rtl9617c-pe Driver Not Loaded"
+msgstr "rtl9617c-pe 内核驱动未加载"
+
+msgid "rtp2httpd fetches, auto-rewrites, and serves this playlist to /player and /playlist.m3u."
+msgstr "rtp2httpd 将自动拉取、改写此播放列表，并直接提供给 /player 播放器与 /playlist.m3u。"
+
+msgid "Beijing Unicom (3961 + 4000 · Shared WAN)"
+msgstr "北京联通双 VLAN（3961 + 4000 · 复用宽带 VLAN）"
+
+msgid "Must differ from Internet WAN VLAN in L2 modes; L3 Fusion may share PPPoE WAN VLAN"
+msgstr "二层桥接模式不可与宽带 VLAN 相同；三层融合模式可复用 PPPoE 宽带 VLAN"
+
+msgid "Direct LAN port bypasses L2FE completely (reads real hardware LDPID from board DT, e.g. PT1500 2.5G LAN1 = LDPID 6)."
+msgstr "直出物理 LAN 口完全旁路 L2FE 交换引擎（自动从设备树读取真实硬件 LDPID，如 PT1500 2.5G LAN1 为 LDPID 6）。"
