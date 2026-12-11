@@ -1387,6 +1387,40 @@ export function apply_pe_m2u_runtime(u) {
 	};
 }
 
+/* OpenWrt's omcproxy ships enabled by default with anonymous wan/wan6 -> lan
+ * proxy entries. When pulled in as an IPTV v2 dependency while IPTV is off,
+ * those entries hijack pppoe-wan + br-lan into allmulticast mode, restart
+ * omcproxy on every wan/wan6 ifupdate, and log 125s MLD source warnings on PPP.
+ * Match only unmodified stock placeholders so custom user proxies stay intact. */
+export function is_stock_omcproxy_section(s) {
+	if (!s || !s['.anonymous'])
+		return false;
+	if (s.uplink != 'wan' && s.uplink != 'wan6')
+		return false;
+	let dl = as_list(s.downlink);
+	if (length(dl) != 1 || dl[0] != 'lan')
+		return false;
+	if (s.scope != null && s.scope != '' && s.scope != 'global')
+		return false;
+	if (s.igmp_uplink || s.query_interval || s.fast_leave || s.robustness ||
+	    s.query_response_interval || s.last_member_query_interval || s.altnet)
+		return false;
+	return true;
+}
+
+export function prune_stock_omcproxy(u) {
+	let stale = [];
+	let total = 0;
+	u.foreach('omcproxy', 'proxy', function(s) {
+		total++;
+		if (is_stock_omcproxy_section(s))
+			push(stale, s['.name']);
+	});
+	for (let sname in stale)
+		u.delete('omcproxy', sname);
+	return { removed: length(stale), remaining: total - length(stale) };
+}
+
 export function apply_uplink_and_proxy(u, payload) {
 	if (type(payload) != 'object')
 		return { ok: false, error: 'Invalid configuration payload' };
@@ -1610,8 +1644,12 @@ export function apply_uplink_and_proxy(u, payload) {
 
 	let omc_cfg_exists = !!access('/etc/config/omcproxy', 'r');
 	let omc_installed = !!access('/usr/sbin/omcproxy', 'x');
-	if (omc_cfg_exists)
+	let omc_has_proxies = false;
+	if (omc_cfg_exists) {
 		u.delete('omcproxy', 'iptv_proxy');
+		let omc_pr = prune_stock_omcproxy(u);
+		omc_has_proxies = (omc_pr.remaining > 0);
+	}
 
 	/* 2. Build network / firewall / omcproxy sections */
 	let moved_now = [];
@@ -1863,16 +1901,6 @@ export function apply_uplink_and_proxy(u, payload) {
 					writefile('/etc/config/omcproxy', '');
 					omc_cfg_exists = true;
 				}
-				let stale_omc = [];
-				u.foreach('omcproxy', 'proxy', function(s) {
-					if (s['.anonymous'] && (s.uplink == 'wan' || s.uplink == 'wan6')) {
-						let dl = as_list(s.downlink);
-						if (length(dl) == 1 && dl[0] == 'lan')
-							push(stale_omc, s['.name']);
-					}
-				});
-				for (let sname in stale_omc)
-					u.delete('omcproxy', sname);
 
 				u.set('omcproxy', 'iptv_proxy', 'proxy');
 				u.set('omcproxy', 'iptv_proxy', 'scope', 'organization');
@@ -1889,6 +1917,7 @@ export function apply_uplink_and_proxy(u, payload) {
 					u.set('omcproxy', 'iptv_proxy', 'query_interval', l3_query_interval);
 				else
 					u.delete('omcproxy', 'iptv_proxy', 'query_interval');
+				omc_has_proxies = true;
 			} else {
 				push(warnings, 'omcproxy is not installed; L3 ASIC multicast proxy will remain inactive until omcproxy is installed.');
 			}
@@ -2129,6 +2158,7 @@ export function apply_uplink_and_proxy(u, payload) {
 		qos_v2_changed: qos_v2_changed,
 		r2h_active: px_enabled && px_backend == 'rtp2httpd' && r2h_installed,
 		omc_active: mode == 'l3_fusion' && l3_omcproxy && omc_installed,
+		omc_has_proxies: omc_has_proxies,
 		warnings: warnings
 	};
 }

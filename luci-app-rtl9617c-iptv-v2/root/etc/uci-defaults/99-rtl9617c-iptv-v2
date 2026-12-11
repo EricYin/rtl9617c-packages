@@ -10,4 +10,11 @@ if [ -x /etc/init.d/rtl9617c-iptv-v2 ]; then
 	/etc/init.d/rtl9617c-iptv-v2 enable 2>/dev/null || true
 fi
 
+# Prune OpenWrt's stock anonymous wan/wan6 -> lan omcproxy placeholders and
+# disable omcproxy when no IPTV or custom proxy section exists, preventing
+# pppoe-wan/br-lan allmulticast flapping and 125s MLD warnings on idle boxes.
+if [ -x /usr/libexec/rtl9617c-iptv-v2-apply ]; then
+	/usr/libexec/rtl9617c-iptv-v2-apply sanitize_omcproxy >/dev/null 2>&1 || true
+fi
+
 exit 0

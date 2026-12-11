@@ -253,6 +253,64 @@ assert_true('msd_st_ok', msd_st && msd_st.running === true && msd_st.total_kbps 
 assert_eq('msd_st_ch0_mode', msd_st.channels[0].mode, 'fcc_burst');
 assert_eq('msd_st_invalid', iptv.parse_msd_status_raw('{bad json'), null);
 
+/* 7. Stock omcproxy placeholder detection & pruning */
+assert_true('omc_stock_wan', iptv.is_stock_omcproxy_section({
+	'.anonymous': true, '.name': 'cfg014d9f', scope: 'global', uplink: 'wan', downlink: ['lan']
+}));
+assert_true('omc_stock_wan6', iptv.is_stock_omcproxy_section({
+	'.anonymous': true, '.name': 'cfg024d9f', scope: 'global', uplink: 'wan6', downlink: 'lan'
+}));
+assert_true('omc_keep_named', !iptv.is_stock_omcproxy_section({
+	'.anonymous': false, '.name': 'iptv_proxy', scope: 'global', uplink: 'wan', downlink: ['lan']
+}));
+assert_true('omc_keep_custom_scope', !iptv.is_stock_omcproxy_section({
+	'.anonymous': true, '.name': 'cfg034d9f', scope: 'organization', uplink: 'wan', downlink: ['lan']
+}));
+assert_true('omc_keep_custom_opt', !iptv.is_stock_omcproxy_section({
+	'.anonymous': true, '.name': 'cfg044d9f', scope: 'global', uplink: 'wan', downlink: ['lan'], fast_leave: '1'
+}));
+assert_true('omc_keep_multi_dl', !iptv.is_stock_omcproxy_section({
+	'.anonymous': true, '.name': 'cfg054d9f', scope: 'global', uplink: 'wan', downlink: ['lan', 'guest']
+}));
+assert_true('omc_keep_iptv_uplink', !iptv.is_stock_omcproxy_section({
+	'.anonymous': true, '.name': 'cfg064d9f', scope: 'global', uplink: 'iptv', downlink: ['lan']
+}));
+
+function make_mock_uci(sections) {
+	let deleted = [];
+	return {
+		deleted: deleted,
+		foreach: function(pkg, stype, cb) {
+			if (pkg == 'omcproxy' && stype == 'proxy')
+				for (let s in sections)
+					cb(s);
+		},
+		delete: function(pkg, sname) {
+			if (pkg == 'omcproxy')
+				push(deleted, sname);
+		}
+	};
+}
+
+let mock_stock_only = make_mock_uci([
+	{ '.anonymous': true, '.name': 'cfg01', scope: 'global', uplink: 'wan', downlink: ['lan'] },
+	{ '.anonymous': true, '.name': 'cfg02', scope: 'global', uplink: 'wan6', downlink: ['lan'] }
+]);
+let pr_stock = iptv.prune_stock_omcproxy(mock_stock_only);
+assert_eq('omc_prune_stock_removed', pr_stock.removed, 2);
+assert_eq('omc_prune_stock_remaining', pr_stock.remaining, 0);
+assert_eq('omc_prune_stock_deleted_len', length(mock_stock_only.deleted), 2);
+
+let mock_mixed = make_mock_uci([
+	{ '.anonymous': true, '.name': 'cfg01', scope: 'global', uplink: 'wan', downlink: ['lan'] },
+	{ '.anonymous': false, '.name': 'iptv_proxy', scope: 'organization', uplink: 'iptv', downlink: ['lan'] },
+	{ '.anonymous': true, '.name': 'cfg03', scope: 'global', uplink: 'wan', downlink: ['lan'], query_interval: '30' }
+]);
+let pr_mixed = iptv.prune_stock_omcproxy(mock_mixed);
+assert_eq('omc_prune_mixed_removed', pr_mixed.removed, 1);
+assert_eq('omc_prune_mixed_remaining', pr_mixed.remaining, 2);
+assert_eq('omc_prune_mixed_deleted_0', mock_mixed.deleted[0], 'cfg01');
+
 if (failed > 0) {
 	warn(sprintf('test_iptv_v2: %d passed, %d FAILED\n', passed, failed));
 	exit(1);

@@ -205,10 +205,26 @@ if (cmd == 'apply' || cmd == 'boot') {
 	exit(0);
 }
 
+if (cmd == 'sanitize_omcproxy') {
+	if (!access('/etc/config/omcproxy', 'r')) {
+		print(sprintf('%J\n', { ok: true, removed: 0, remaining: 0 }));
+		exit(0);
+	}
+	let res = iptv.prune_stock_omcproxy(u);
+	if (res.removed > 0)
+		u.commit('omcproxy');
+	if (res.remaining == 0 && access('/etc/init.d/omcproxy', 'x')) {
+		system(['/etc/init.d/omcproxy', 'stop']);
+		system(['/etc/init.d/omcproxy', 'disable']);
+	}
+	print(sprintf('%J\n', { ok: true, removed: res.removed, remaining: res.remaining }));
+	exit(0);
+}
+
 if (cmd == 'status') {
 	print(sprintf('%J\n', iptv.get_status(u)));
 	exit(0);
 }
 
-warn('Usage: rtl9617c-iptv-v2-apply <apply|boot|stop|status|msd_args|joiner_args>\n');
+warn('Usage: rtl9617c-iptv-v2-apply <apply|boot|stop|status|msd_args|joiner_args|sanitize_omcproxy>\n');
 exit(2);

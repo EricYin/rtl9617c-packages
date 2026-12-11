@@ -31,8 +31,17 @@ function reload_runtime(res, skip_network) {
 	if (access('/etc/init.d/udpxy', 'x'))
 		push(cmds, '/etc/init.d/udpxy ' + (udpxy_active ? 'restart' : 'stop'));
 
-	if (access('/etc/init.d/omcproxy', 'x'))
-		push(cmds, '/etc/init.d/omcproxy ' + (res.omc_active ? 'restart' : 'stop'));
+	if (access('/etc/init.d/omcproxy', 'x')) {
+		if (res.omc_active) {
+			push(cmds, '/etc/init.d/omcproxy enable');
+			push(cmds, '/etc/init.d/omcproxy restart');
+		} else if (res.omc_has_proxies) {
+			push(cmds, '/etc/init.d/omcproxy restart');
+		} else {
+			push(cmds, '/etc/init.d/omcproxy stop');
+			push(cmds, '/etc/init.d/omcproxy disable');
+		}
+	}
 
 	if (access('/etc/init.d/firewall', 'x'))
 		push(cmds, '/etc/init.d/firewall reload');
