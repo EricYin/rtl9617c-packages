@@ -209,7 +209,7 @@ Or update only this feed:
 
 ### 4. Optional: Show Live SoC Temperature on LuCI Status Overview (No Patching Required)
 
-Select `LuCI → Applications → luci-app-rtl9617c-status-temp` in `make menuconfig` (or install/remove at runtime via `apk`/`opkg`) to display live RTL9617C SoC temperature on the System Target Platform row:
+Select `LuCI → Applications → luci-app-rtl9617c-status-temp` in `make menuconfig` (or install/remove at runtime via `apk`/`opkg`) to display live RTL9617C SoC temperature on LuCI Status Overview (aligned with ImmortalWrt mainline: skips duplicates when `autocore`/`tempinfo` already displays temperature, otherwise inserts a dedicated `Temperature` row while preserving `Target Platform`):
 
 - Wraps `10_system` at runtime with **zero `feeds/luci` patches and zero file conflicts**, working identically on both OpenWrt and ImmortalWrt;
 - Removing the package restores the stock LuCI display (`apply-luci-patches.sh` is deprecated and no longer needed).
