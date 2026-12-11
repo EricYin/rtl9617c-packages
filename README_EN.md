@@ -207,11 +207,12 @@ Or update only this feed:
 
 > **Tip**: If your tree also bundles `package/rtl9617c/{rtl9617c-pon-control,luci-app-rtl9617c-pon}`, the command above installs all additional packages alongside them. Pass `-f` (`./scripts/feeds install -a -f -p rtl9617c`) to override the bundled PON packages with this feed's versions.
 
-### 4. Optional: Apply LuCI Overview Patch (Adds SoC Temperature)
+### 4. Optional: Show Live SoC Temperature on LuCI Status Overview (No Patching Required)
 
-```sh
-./feeds/rtl9617c/apply-luci-patches.sh
-```
+Select `LuCI → Applications → luci-app-rtl9617c-status-temp` in `make menuconfig` (or install/remove at runtime via `apk`/`opkg`) to display live RTL9617C SoC temperature on the System Target Platform row:
+
+- Wraps `10_system` at runtime with **zero `feeds/luci` patches and zero file conflicts**, working identically on both OpenWrt and ImmortalWrt;
+- Removing the package restores the stock LuCI display (`apply-luci-patches.sh` is deprecated and no longer needed).
 
 ### 5. Host Toolchain Notes
 - **PON OMCI (`rtl9617c-pon-control`) & FTTR (`openwrt-fttr`)**: Requires Rust `cargo` + `aarch64-unknown-linux-musl` target on the build host (or OpenWrt `staging_dir` Rust).
