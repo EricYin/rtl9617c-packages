@@ -207,11 +207,11 @@ Or update only this feed:
 
 > **Tip**: If your tree also bundles `package/rtl9617c/{rtl9617c-pon-control,luci-app-rtl9617c-pon}`, the command above installs all additional packages alongside them. Pass `-f` (`./scripts/feeds install -a -f -p rtl9617c`) to override the bundled PON packages with this feed's versions.
 
-### 4. Optional: Show Live SoC Temperature on LuCI Status Overview (No Patching Required)
+### 4. Optional: Community Lightweight Add-ons Feed (Overview Temperature & More, Zero Patching)
 
-Select `LuCI → Applications → luci-app-rtl9617c-status-temp` in `make menuconfig` (or install/remove at runtime via `apk`/`opkg`) to display live RTL9617C SoC temperature on LuCI Status Overview (aligned with ImmortalWrt mainline: skips duplicates when `autocore`/`tempinfo` already displays temperature, otherwise inserts a dedicated `Temperature` row while preserving `Target Platform`):
+Overview SoC temperature (`luci-app-rtl9617c-status-temp`) and other lightweight LuCI add-ons now live in the dedicated optional feed [**crysister/rtl9617c-toys**](https://github.com/crysister/rtl9617c-toys):
 
-- Wraps `10_system` at runtime with **zero `feeds/luci` patches and zero file conflicts**, working identically on both OpenWrt and ImmortalWrt;
+- Wraps LuCI views at runtime with **zero `feeds/luci` patches and zero file conflicts**, working identically on both OpenWrt and ImmortalWrt;
 - Removing the package restores the stock LuCI display (`apply-luci-patches.sh` is deprecated and no longer needed).
 
 ### 5. Host Toolchain Notes

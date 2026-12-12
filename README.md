@@ -207,12 +207,12 @@ src-git rtl9617c https://github.com/crysister/rtl9617c-packages.git
 
 > **提示**：如果你的主树已经自带了 `package/rtl9617c/{rtl9617c-pon-control,luci-app-rtl9617c-pon}`，上述命令会自动安装其余所有扩展包；如需用本 Feed 中的最新版本一并覆盖主树内建 PON 包，附加 `-f` 参数即可：`./scripts/feeds install -a -f -p rtl9617c`。
 
-### 4. 可选：启用 LuCI 首页 SoC 实时温度显示（无需打补丁）
+### 4. 可选：社区轻量挂件源（首页温度等小增强，无需打补丁）
 
-在 `make menuconfig` 中勾选 `LuCI → Applications → luci-app-rtl9617c-status-temp`（或运行期通过 `apk add` / `opkg install` 安装），即可在「状态 → 总览」首页显示 RTL9617C SoC 实时温度（对齐 ImmortalWrt 主线样式：若已启用 `autocore`/`tempinfo` 则自动避重，否则插入独立「温度」行且保留「目标平台」原值）：
+首页 SoC 实时温度（`luci-app-rtl9617c-status-temp`）及更多轻量概览增强挂件已独立托管至 [**crysister/rtl9617c-toys**](https://github.com/crysister/rtl9617c-toys)，按需在 `feeds.conf.default` 添加该源后于 `make menuconfig` 勾选即可：
 
-- 运行期无侵入覆写 `10_system` 视图，**零 `feeds/luci` 补丁、零文件冲突**，OpenWrt 与 ImmortalWrt 通用；
-- 卸载该包即自动恢复原生显示（旧版 `apply-luci-patches.sh` 已废弃，不再需要手动执行）。
+- 运行期无侵入扩展 LuCI 视图，**零 `feeds/luci` 补丁、零文件冲突**，OpenWrt 与 ImmortalWrt 通用；
+- 卸载即自动恢复原生显示（旧版 `apply-luci-patches.sh` 已废弃，不再需要手动执行）。
 
 ### 5. 编译环境说明
 - **PON OMCI (`rtl9617c-pon-control`) / FTTR (`openwrt-fttr`)**：需要宿主机具备 Rust `cargo` 及 `aarch64-unknown-linux-musl` target（或使用 OpenWrt `staging_dir` 提供的 Rust 工具链）。
