@@ -147,6 +147,11 @@ flowchart TB
 | `openwrt-fttr` | [LazuliKao/openwrt-fttr](https://github.com/LazuliKao/openwrt-fttr) (`main`) | 纯 Rust FTTR OLT 控制器（`fttrd`/`fttrctl`）+ 树外 `kmod-tyfza1-cane-fpga`（`/dev/fpga_mdio` 安全传输、零 `/dev/mem`、零劫持 `pon0`），在 RTL9617C 下自动启用 `tianyi-tyfza1` 后端（支持 FPGA 与 UMM1001M ASIC） | Apache-2.0 / GPL-2.0 |
 | `luci-app-fttr` | [crysister/luci-app-rtl9617c-fttr](https://github.com/crysister/luci-app-rtl9617c-fttr) (`package`) | 零 Node.js 构建的 v3.4 五维一体 FTTR 控制中心：多分支光功率预算矩阵、原生 SVG 交互式全光拓扑工作室、TR-069/OpenWrt OMCI 同步、光校准工作台与子系统总开关 | Apache-2.0 |
 
+### 📺 IPTV v2 融合控制中心与 0-CPU 硬件组播转单播
+| 模块目录 | 独立子仓库 | 核心卖点与说明 | 协议 |
+| :--- | :--- | :--- | :---: |
+| `luci-app-rtl9617c-iptv-v2` | [crysister/luci-app-rtl9617c-iptv-v2](https://github.com/crysister/luci-app-rtl9617c-iptv-v2) | 融合 L2/L3 硬件组播路由（`omcproxy` + L3FE MCE）+ 电信/联通 DHCP Option 60/61/121 认证隔离、内置零依赖 C11 `rtl9617c-iptv-msd`（FCC 快速换台 + RTSP 回放 + 环形预缓存）、可选 `rtp2httpd`，以及 Taroko PE0/PE1 **0% ARM CPU 硬件 1-to-N M2U 卸载**（`rtl9617c-iptv-m2u-joiner`） | GPL-2.0-or-later |
+
 ### ☎️ 原生 ARM64 电话口、H.248 语音网关与可选 56k 复古拨号
 | 模块目录 | 独立子仓库 | 核心卖点与说明 | 协议 |
 | :--- | :--- | :--- | :---: |

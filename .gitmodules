@@ -38,3 +38,7 @@
 	path = rtl9617c-fxs
 	url = https://github.com/crysister/rtl9617c-fxs.git
 	branch = main
+[submodule "luci-app-rtl9617c-iptv-v2"]
+	path = luci-app-rtl9617c-iptv-v2
+	url = https://github.com/crysister/luci-app-rtl9617c-iptv-v2.git
+	branch = main
