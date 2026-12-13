@@ -155,7 +155,7 @@ flowchart TB
 ### 🔀 多宽带业务总控、端口/VLAN 绑定与硬件加速分流
 | 模块目录 | 独立子仓库 | 核心卖点与说明 | 协议 |
 | :--- | :--- | :--- | :---: |
-| `luci-app-rtl9617c-multiwan` | 内置目录（`rtl9617c-packages`） | 统一光口（`pon0`）/电口（`eth*`）多拨、桥接与混合接入总控：支持同 VLAN `macvlan` PPPoE/DHCP/IPoE 多拨（自动绑定 RTL9617C FE 硬件加速源 MAC 与接口配额审计）、同口多业务绑定与 IPTV v2 联动、加权负载均衡/主备容灾（`trackd` 健康探测 + `fw4` 安全解耦 + 入站连接固定），以及按客户端/端口/网段策略分流 | GPL-2.0-or-later |
+| `luci-app-rtl9617c-multiwan` | [crysister/luci-app-rtl9617c-multiwan](https://github.com/crysister/luci-app-rtl9617c-multiwan) | 统一光口（`pon0`）/电口（`eth*`）多拨、桥接与混合接入总控：支持同 VLAN `macvlan` PPPoE/DHCP/IPoE 多拨（自动绑定 RTL9617C FE 硬件加速源 MAC 与接口配额审计）、同口多业务绑定与 IPTV v2 联动、加权负载均衡/主备容灾（`trackd` 健康探测 + `fw4` 安全解耦 + 入站连接固定），以及按客户端/端口/网段策略分流 | GPL-2.0-or-later |
 
 ### ☎️ 原生 ARM64 电话口、H.248 语音网关与可选 56k 复古拨号
 | 模块目录 | 独立子仓库 | 核心卖点与说明 | 协议 |

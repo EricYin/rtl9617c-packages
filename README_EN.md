@@ -155,7 +155,7 @@ All modules are maintained in dedicated standalone repositories linked here as G
 ### 🔀 Unified Multi-WAN, Port/VLAN Binding & Policy Steering
 | Submodule | Standalone Repository | Key Selling Points | License |
 | :--- | :--- | :--- | :---: |
-| `luci-app-rtl9617c-multiwan` | In-tree (`rtl9617c-packages`) | Unified PON (`pon0`) & Ethernet (`eth*`) multi-dial, bridge, and hybrid service controller: same-VLAN `macvlan` PPPoE/DHCP/IPoE multi-dial with RTL9617C FE hardware offload & `source_mac`/`interface` budget telemetry, port/VLAN service binding & IPTV v2 handoff, weighted load balancing / failover (`trackd` health probing + `fw4`-safe standalone nftables + inbound reply pinning), and per-client/port/subnet policy steering | GPL-2.0-or-later |
+| `luci-app-rtl9617c-multiwan` | [crysister/luci-app-rtl9617c-multiwan](https://github.com/crysister/luci-app-rtl9617c-multiwan/blob/main/README_EN.md) | Unified PON (`pon0`) & Ethernet (`eth*`) multi-dial, bridge, and hybrid service controller: same-VLAN `macvlan` PPPoE/DHCP/IPoE multi-dial with RTL9617C FE hardware offload & `source_mac`/`interface` budget telemetry, port/VLAN service binding & IPTV v2 handoff, weighted load balancing / failover (`trackd` health probing + `fw4`-safe standalone nftables + inbound reply pinning), and per-client/port/subnet policy steering | GPL-2.0-or-later |
 
 ### ☎️ Native ARM64 FXS Telephony, H.248 Voice Gateway & Optional Retro 56k Dial-Up
 | Submodule | Standalone Repository | Key Selling Points | License |

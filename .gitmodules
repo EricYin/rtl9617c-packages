@@ -42,3 +42,7 @@
 	path = luci-app-rtl9617c-iptv-v2
 	url = https://github.com/crysister/luci-app-rtl9617c-iptv-v2.git
 	branch = main
+[submodule "luci-app-rtl9617c-multiwan"]
+	path = luci-app-rtl9617c-multiwan
+	url = https://github.com/crysister/luci-app-rtl9617c-multiwan.git
+	branch = main
