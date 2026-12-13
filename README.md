@@ -150,7 +150,12 @@ flowchart TB
 ### 📺 IPTV v2 融合控制中心与 0-CPU 硬件组播转单播
 | 模块目录 | 独立子仓库 | 核心卖点与说明 | 协议 |
 | :--- | :--- | :--- | :---: |
-| `luci-app-rtl9617c-iptv-v2` | [crysister/luci-app-rtl9617c-iptv-v2](https://github.com/crysister/luci-app-rtl9617c-iptv-v2) | 融合 L2/L3 硬件组播路由（`omcproxy` + L3FE MCE）+ 电信/联通 DHCP Option 60/61/121 认证隔离、内置零依赖 C11 `rtl9617c-iptv-msd`（FCC 快速换台 + RTSP 回放 + 环形预缓存）、可选 `rtp2httpd`，以及 Taroko PE0/PE1 **0% ARM CPU 硬件 1-to-N M2U 卸载**（`rtl9617c-iptv-m2u-joiner`） | GPL-2.0-or-later |
+| `luci-app-rtl9617c-iptv-v2` | [crysister/luci-app-rtl9617c-iptv-v2](https://github.com/crysister/luci-app-rtl9617c-iptv-v2) | 融合 L2/L3 硬件组播路由（`omcproxy` + L3FE MCE）+ 电信/联通 DHCP Option 60/61/121 认证隔离、全量内置 HTTP/TCP 单播代理引擎（零依赖 C11 `rtl9617c-iptv-msd` + `rtp2httpd` + `msd_lite` + `udpxy`），以及 Taroko PE0/PE1 **0% ARM CPU 硬件 1-to-N M2U 卸载**（`rtl9617c-iptv-m2u-joiner`） | GPL-2.0-or-later |
+
+### 🔀 多宽带业务总控、端口/VLAN 绑定与硬件加速分流
+| 模块目录 | 独立子仓库 | 核心卖点与说明 | 协议 |
+| :--- | :--- | :--- | :---: |
+| `luci-app-rtl9617c-multiwan` | 内置目录（`rtl9617c-packages`） | 统一光口（`pon0`）/电口（`eth*`）多拨、桥接与混合接入总控：支持同 VLAN `macvlan` PPPoE/DHCP/IPoE 多拨（自动绑定 RTL9617C FE 硬件加速源 MAC 与接口配额审计）、同口多业务绑定与 IPTV v2 联动、加权负载均衡/主备容灾（`trackd` 健康探测 + `fw4` 安全解耦 + 入站连接固定），以及按客户端/端口/网段策略分流 | GPL-2.0-or-later |
 
 ### ☎️ 原生 ARM64 电话口、H.248 语音网关与可选 56k 复古拨号
 | 模块目录 | 独立子仓库 | 核心卖点与说明 | 协议 |

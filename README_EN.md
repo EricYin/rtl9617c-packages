@@ -150,7 +150,12 @@ All modules are maintained in dedicated standalone repositories linked here as G
 ### 📺 IPTV v2 Fusion Control Center & 0-CPU PE Hardware M2U
 | Submodule | Standalone Repository | Key Selling Points | License |
 | :--- | :--- | :--- | :---: |
-| `luci-app-rtl9617c-iptv-v2` | [crysister/luci-app-rtl9617c-iptv-v2](https://github.com/crysister/luci-app-rtl9617c-iptv-v2/blob/main/README_EN.md) | Unifies L2/L3 hardware multicast (`omcproxy` + L3FE MCE) with Telecom/Unicom DHCP Option 60/61/121 auth & isolated routing, built-in zero-dependency C11 `rtl9617c-iptv-msd` (FCC fast channel switching + RTSP + ring-buffer precache), optional `rtp2httpd`, and Taroko PE0/PE1 **0% ARM CPU 1-to-N M2U hardware offload** (`rtl9617c-iptv-m2u-joiner`) | GPL-2.0-or-later |
+| `luci-app-rtl9617c-iptv-v2` | [crysister/luci-app-rtl9617c-iptv-v2](https://github.com/crysister/luci-app-rtl9617c-iptv-v2/blob/main/README_EN.md) | Unifies L2/L3 hardware multicast (`omcproxy` + L3FE MCE) with Telecom/Unicom DHCP Option 60/61/121 auth & isolated routing, bundles all HTTP/TCP unicast proxy engines (`rtl9617c-iptv-msd` + `rtp2httpd` + `msd_lite` + `udpxy`), and Taroko PE0/PE1 **0% ARM CPU 1-to-N M2U hardware offload** (`rtl9617c-iptv-m2u-joiner`) | GPL-2.0-or-later |
+
+### 🔀 Unified Multi-WAN, Port/VLAN Binding & Policy Steering
+| Submodule | Standalone Repository | Key Selling Points | License |
+| :--- | :--- | :--- | :---: |
+| `luci-app-rtl9617c-multiwan` | In-tree (`rtl9617c-packages`) | Unified PON (`pon0`) & Ethernet (`eth*`) multi-dial, bridge, and hybrid service controller: same-VLAN `macvlan` PPPoE/DHCP/IPoE multi-dial with RTL9617C FE hardware offload & `source_mac`/`interface` budget telemetry, port/VLAN service binding & IPTV v2 handoff, weighted load balancing / failover (`trackd` health probing + `fw4`-safe standalone nftables + inbound reply pinning), and per-client/port/subnet policy steering | GPL-2.0-or-later |
 
 ### ☎️ Native ARM64 FXS Telephony, H.248 Voice Gateway & Optional Retro 56k Dial-Up
 | Submodule | Standalone Repository | Key Selling Points | License |

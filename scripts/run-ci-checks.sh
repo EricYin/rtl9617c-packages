@@ -71,6 +71,8 @@ if [ -n "$UCODE_BIN" ]; then
 		"$UCODE_BIN" "${UCODE_SO_ARGS[@]}" -L "$PWD/root/usr/share/ucode/*.uc" tests/test_qos_v2.uc)
 	(cd "$ROOT/luci-app-rtl9617c-iptv-v2" && \
 		"$UCODE_BIN" "${UCODE_SO_ARGS[@]}" -L "$PWD/root/usr/share/ucode/*.uc" tests/test_iptv_v2.uc)
+	(cd "$ROOT/luci-app-rtl9617c-multiwan" && \
+		"$UCODE_BIN" "${UCODE_SO_ARGS[@]}" -L "$PWD/root/usr/share/ucode/*.uc" tests/test_multiwan.uc)
 
 	mkdir -p "$TMPD/ucode-stubs"
 	printf 'export function cursor() { return null; }\n' > "$TMPD/ucode-stubs/uci.uc"
@@ -255,6 +257,7 @@ css_files = [
     "luci-app-rtl9617c-qos/htdocs/luci-static/resources/rtl9617c-qos/common.css",
     "luci-app-fttr/htdocs/luci-static/resources/fttr/common.css",
     "luci-app-rtl9617c-iptv-v2/htdocs/luci-static/resources/rtl9617c-iptv-v2/iptv-v2.css",
+    "luci-app-rtl9617c-multiwan/htdocs/luci-static/resources/rtl9617c-multiwan/common.css",
 ]
 for rel in css_files:
     p = os.path.join(root, rel)
@@ -346,6 +349,7 @@ luci_apps = [
     "luci-app-fttr",
     "rtl9617c-fxs/luci-app-rtl9617c-fxs",
     "luci-app-rtl9617c-iptv-v2",
+    "luci-app-rtl9617c-multiwan",
 ]
 total_js_keys = 0
 total_menu_titles = 0
@@ -377,15 +381,16 @@ print(f"LuCI JS+menu-to-PO parity across {len(luci_apps)} apps: {total_js_keys} 
 
 # 4. Guard against LuCI E() raw boolean attrs (checked: false / selected: false / disabled: false set HTML truthy attributes)
 bad_bool = []
-for js_path in glob.glob(os.path.join(root, "luci-app-rtl9617c-iptv-v2", "htdocs", "**", "*.js"), recursive=True):
-    for lineno, line in enumerate(open(js_path, encoding="utf-8"), 1):
-        m = re.search(r"['\"](checked|selected|disabled)['\"]\s*:\s*([^,}]+)", line)
-        if m:
-            expr = m.group(2).strip()
-            if ": null" not in expr and expr not in ("null", "'checked'", "'selected'", "'disabled'"):
-                bad_bool.append(f"{os.path.relpath(js_path, root)}:{lineno}: {m.group(0)}")
+for guard_app in ("luci-app-rtl9617c-iptv-v2", "luci-app-rtl9617c-multiwan"):
+    for js_path in glob.glob(os.path.join(root, guard_app, "htdocs", "**", "*.js"), recursive=True):
+        for lineno, line in enumerate(open(js_path, encoding="utf-8"), 1):
+            m = re.search(r"['\"](checked|selected|disabled)['\"]\s*:\s*([^,}]+)", line)
+            if m:
+                expr = m.group(2).strip()
+                if ": null" not in expr and expr not in ("null", "'checked'", "'selected'", "'disabled'"):
+                    bad_bool.append(f"{os.path.relpath(js_path, root)}:{lineno}: {m.group(0)}")
 assert not bad_bool, f"Raw boolean attr passed to LuCI E(): {bad_bool}"
-print("LuCI E() boolean-attribute guard (iptv-v2): PASS")
+print("LuCI E() boolean-attribute guard (iptv-v2 + multiwan): PASS")
 PY
 
 echo "=== [6/6] Binary/artifact hygiene ==="
