@@ -145,7 +145,7 @@ All modules are maintained in dedicated standalone repositories linked here as G
 | Submodule | Standalone Repository | Key Selling Points | License |
 | :--- | :--- | :--- | :---: |
 | `openwrt-fttr` | [LazuliKao/openwrt-fttr](https://github.com/LazuliKao/openwrt-fttr) (`main`) | Pure-Rust FTTR OLT controller (`fttrd`/`fttrctl`) + fail-closed `kmod-tyfza1-cane-fpga` (`/dev/fpga_mdio`, zero `/dev/mem`, zero `pon0` hijacking); auto-selects `tianyi-tyfza1` on RTL9617C (FPGA & UMM1001M ASIC) | Apache-2.0 / GPL-2.0 |
-| `luci-app-fttr` | [crysister/luci-app-rtl9617c-fttr](https://github.com/crysister/luci-app-rtl9617c-fttr/blob/package/README_EN.md) (`package`) | Zero-Node v3.3 5-pillar FTTR control center: 16-slot optical power budget matrix, quad BOSA precision gauges, native SVG topology studio, TR-069 sync & master subsystem switch | Apache-2.0 |
+| `luci-app-fttr` | [crysister/luci-app-rtl9617c-fttr](https://github.com/crysister/luci-app-rtl9617c-fttr/blob/package/README_EN.md) (`package`) | Zero-Node v3.4 5-pillar FTTR control center: 16-slot optical power budget matrix, quad BOSA precision gauges, native SVG topology studio, TR-069/OpenWrt OMCI sync & master subsystem switch | Apache-2.0 |
 
 ### ☎️ Native ARM64 FXS Telephony, H.248 Voice Gateway & Optional Retro 56k Dial-Up
 | Submodule | Standalone Repository | Key Selling Points | License |
