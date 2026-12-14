@@ -57,6 +57,13 @@ echo "m2u-joiner host compile (-Werror): PASS"
 gcc -std=gnu11 -O2 -Wall -Wextra -Werror \
 	"$ROOT/luci-app-rtl9617c-iptv-v2/src/iptv-msd.c" -o "$TMPD/iptv-msd"
 echo "iptv-msd host compile (-Werror): PASS"
+gcc -std=gnu11 -O2 -Wall -Wextra -Werror \
+	"$ROOT/luci-app-rtl9617c-multiwan/src/mwan-tcn.c" -lm -o "$TMPD/mwan-tcn"
+"$TMPD/mwan-tcn" selftest
+gcc -std=gnu11 -O1 -g -fsanitize=address,undefined -Wall -Wextra -Werror \
+	"$ROOT/luci-app-rtl9617c-multiwan/tests/test_mwan_tcn.c" -lm -o "$TMPD/test_mwan_tcn"
+"$TMPD/test_mwan_tcn"
+echo "mwan-tcn C11 (-Werror + ASan/UBSan): PASS"
 
 echo "=== [2/6] rtl9617c-pon-control: C unit tests (ASan + UBSan) & Rust OMCI tests ==="
 make -C "$ROOT/rtl9617c-pon-control/tests" check
