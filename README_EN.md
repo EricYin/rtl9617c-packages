@@ -138,7 +138,7 @@ All modules are maintained in dedicated standalone repositories linked here as G
 ### 🚀 Hardware SQM, First-Packet DPI Audit & Silicon Acceleration
 | Submodule | Standalone Repository | Key Selling Points | License |
 | :--- | :--- | :--- | :---: |
-| `luci-app-rtl9617c-qos-v2` | [crysister/luci-app-rtl9617c-qos-v2](https://github.com/crysister/luci-app-rtl9617c-qos-v2/blob/main/README_EN.md) | **(Recommended Flagship, Optional DPI)** Optional `kmod-rtl9617c-dpi` first-packet L7 DPI (disable `WITH_DPI` for zero-DPI pure hardware mode) + 8-VoQ hot tuning + HW TBF/ETS cascade + **POL2 App/Domain hardware limiting** + **64-slot POL2 Hardware Behavior Audit** + Offload / VPN Crypto / DoS / Mirror (`CONFLICTS` with v1) | GPL-2.0 |
+| `luci-app-rtl9617c-qos-v2` | [crysister/luci-app-rtl9617c-qos-v2](https://github.com/crysister/luci-app-rtl9617c-qos-v2/blob/main/README_EN.md) | **(Recommended Flagship, Optional DPI)** Optional `kmod-rtl9617c-dpi` first-packet L7 DPI (disable `WITH_DPI` for zero-DPI pure hardware mode) + 8-VoQ hot tuning + HW TBF/ETS cascade + **POL2 App/Domain hardware limiting & blocking** + **64-slot POL2 Behavior Audit, memory-adaptive RAM buffer, disk-sleep-friendly scheduled WebDAV NAS archival & UDP Syslog export** + Offload / VPN Crypto / DoS / Mirror (`CONFLICTS` with v1) | GPL-2.0 |
 | `luci-app-rtl9617c-qos` | [crysister/luci-app-rtl9617c-qos](https://github.com/crysister/luci-app-rtl9617c-qos/blob/main/README_EN.md) | **(Legacy Classic v1 · Deprecated / Maintenance-Only)** Superseded by `qos-v2` with `WITH_DPI=n`; kept only for legacy `.config` compatibility (`CONFLICTS` with v2) | GPL-2.0 |
 
 ### 🔆 FTTR Optical Networking (Tianyi TYFZA1)
@@ -155,7 +155,7 @@ All modules are maintained in dedicated standalone repositories linked here as G
 ### 🔀 Unified Multi-WAN, Port/VLAN Binding & Policy Steering
 | Submodule | Standalone Repository | Key Selling Points | License |
 | :--- | :--- | :--- | :---: |
-| `luci-app-rtl9617c-multiwan` | [crysister/luci-app-rtl9617c-multiwan](https://github.com/crysister/luci-app-rtl9617c-multiwan/blob/main/README_EN.md) ([Guide](https://github.com/crysister/luci-app-rtl9617c-multiwan/blob/main/docs/SETUP_GUIDE.md)) | Unified PON (`pon0`) & Ethernet (`eth*`) multi-dial, bridge, and hybrid service controller: same-VLAN `macvlan` PPPoE/DHCP/IPoE multi-dial with RTL9617C FE hardware offload & `source_mac`/`interface` budget telemetry, port/VLAN service binding & IPTV v2 handoff, weighted load balancing / failover (`trackd` health probing + `fw4`-safe standalone nftables + inbound reply pinning), and per-client/port/subnet policy steering | GPL-2.0-or-later |
+| `luci-app-rtl9617c-multiwan` | [crysister/luci-app-rtl9617c-multiwan](https://github.com/crysister/luci-app-rtl9617c-multiwan/blob/main/README_EN.md) ([Guide](https://github.com/crysister/luci-app-rtl9617c-multiwan/blob/main/docs/SETUP_GUIDE.md)) | Unified PON (`pon0`) & Ethernet (`eth*`) multi-dial, bridge, and hybrid service controller (`Network → Multi-WAN & Service Orchestrator`): dual Consumer Scene Mode & Pro Mode NOC Workbench, zoomable/fullscreen live traffic topology canvas, **interactive 1D-TCN dilated causal convolution path graph**, same-VLAN `macvlan` hardware offload & FE budget telemetry, Auto-Pilot probing, failover & policy steering | GPL-2.0-or-later |
 
 ### ☎️ Native ARM64 FXS Telephony, H.248 Voice Gateway & Optional Retro 56k Dial-Up
 | Submodule | Standalone Repository | Key Selling Points | License |

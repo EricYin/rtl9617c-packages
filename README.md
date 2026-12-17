@@ -138,7 +138,7 @@ flowchart TB
 ### 🚀 硬件 QoS 流控、首包 DPI 审计与底层芯片加速
 | 模块目录 | 独立子仓库 | 核心卖点与说明 | 协议 |
 | :--- | :--- | :--- | :---: |
-| `luci-app-rtl9617c-qos-v2` | [crysister/luci-app-rtl9617c-qos-v2](https://github.com/crysister/luci-app-rtl9617c-qos-v2) | **（推荐主力版，支持纯硬件无 DPI 模式）** 可选树外 `kmod-rtl9617c-dpi` 首包七层 DPI（关闭 `WITH_DPI` 即零额外内核模块纯硬件流控）+ 8-VoQ 权重热调 + HW TBF/ETS 级联 + **POL2 应用/域名硬件限速** + **POL2 芯片级行为审计可视化** + 硬件加速/VPN 加密调频/DoS/镜像（与 v1 互斥） | GPL-2.0 |
+| `luci-app-rtl9617c-qos-v2` | [crysister/luci-app-rtl9617c-qos-v2](https://github.com/crysister/luci-app-rtl9617c-qos-v2) | **（推荐主力版，支持纯硬件无 DPI 模式）** 可选树外 `kmod-rtl9617c-dpi` 首包七层 DPI（关闭 `WITH_DPI` 即零额外内核模块纯硬件流控）+ 8-VoQ 权重热调 + HW TBF/ETS 级联 + **POL2 应用/域名硬件限速与拉黑** + **POL2 芯片级行为审计可视化、内存自适应扩展 RAM 缓冲、低功耗 WebDAV NAS 定时压缩归档与 UDP Syslog 外发** + 硬件加速/VPN 加密调频/DoS/镜像（与 v1 互斥） | GPL-2.0 |
 | `luci-app-rtl9617c-qos` | [crysister/luci-app-rtl9617c-qos](https://github.com/crysister/luci-app-rtl9617c-qos) | **（经典 v1 · 已进入维护态）** 已由 `qos-v2` 关闭 `WITH_DPI` 的纯硬件模式替代，仅保留给存量旧配置兼容（与 v2 互斥） | GPL-2.0 |
 
 ### 🔆 FTTR 全光组网（天邑 TYFZA1）
@@ -155,7 +155,7 @@ flowchart TB
 ### 🔀 多宽带业务总控、端口/VLAN 绑定与硬件加速分流
 | 模块目录 | 独立子仓库 | 核心卖点与说明 | 协议 |
 | :--- | :--- | :--- | :---: |
-| `luci-app-rtl9617c-multiwan` | [crysister/luci-app-rtl9617c-multiwan](https://github.com/crysister/luci-app-rtl9617c-multiwan)（[配置教程](https://github.com/crysister/luci-app-rtl9617c-multiwan/blob/main/docs/SETUP_GUIDE.md)） | 统一光口（`pon0`）/电口（`eth*`）多拨、桥接与混合接入总控：支持同 VLAN `macvlan` PPPoE/DHCP/IPoE 多拨（自动绑定 RTL9617C FE 硬件加速源 MAC 与接口配额审计）、同口多业务绑定与 IPTV v2 联动、加权负载均衡/主备容灾（`trackd` 健康探测 + `fw4` 安全解耦 + 入站连接固定），以及按客户端/端口/网段策略分流 | GPL-2.0-or-later |
+| `luci-app-rtl9617c-multiwan` | [crysister/luci-app-rtl9617c-multiwan](https://github.com/crysister/luci-app-rtl9617c-multiwan)（[配置教程](https://github.com/crysister/luci-app-rtl9617c-multiwan/blob/main/docs/SETUP_GUIDE.md)） | 统一光口（`pon0`）/电口（`eth*`）多拨、桥接与混合接入总控（`网络 → 多宽带与业务总控`）：提供消费级「场景模式」与 NOC「专业版」双界面、可缩放/全屏实时分流拓扑画布、**交互式 1D-TCN 因果空洞卷积路径图**、同 VLAN `macvlan` 多拨硬件加速与 FE 配额审计、Auto-Pilot 智能试跑、加权负载均衡/主备容灾与策略分流 | GPL-2.0-or-later |
 
 ### ☎️ 原生 ARM64 电话口、H.248 语音网关与可选 56k 复古拨号
 | 模块目录 | 独立子仓库 | 核心卖点与说明 | 协议 |
