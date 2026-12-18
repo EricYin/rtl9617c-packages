@@ -398,6 +398,39 @@ for guard_app in ("luci-app-rtl9617c-iptv-v2", "luci-app-rtl9617c-multiwan"):
                     bad_bool.append(f"{os.path.relpath(js_path, root)}:{lineno}: {m.group(0)}")
 assert not bad_bool, f"Raw boolean attr passed to LuCI E(): {bad_bool}"
 print("LuCI E() boolean-attribute guard (iptv-v2 + multiwan): PASS")
+
+# 5. OpenWrt buildroot & LuCI packaging compatibility gate:
+#    - Every package Makefile must contain a scan.mk call signature.
+#    - Manual (non-luci.mk) luci-i18n-* packages must set HIDDEN:=1, DEFAULT:=LUCI_LANG_*,
+#      non-'+' DEPENDS:=luci-app-*, and install /etc/uci-defaults/luci-i18n-*.
+#    - Manual (non-luci.mk) LuCI app packages must define /postinst to flush LuCI cache & reload rpcd.
+scan_re = re.compile(r"call (?:Build/DefaultTargets|BuildPackage|BuildContainer|BuildCompose|KernelPackage)")
+ow_errs = []
+ow_checked = 0
+for mk in sorted(glob.glob(os.path.join(root, "**", "Makefile"), recursive=True)):
+    if "/.git/" in mk or "/target/" in mk:
+        continue
+    txt = open(mk, encoding="utf-8", errors="replace").read()
+    if "rules.mk" not in txt:
+        continue
+    ow_checked += 1
+    rel_mk = os.path.relpath(mk, root)
+    if not scan_re.search(txt):
+        ow_errs.append(f"{rel_mk}: missing OpenWrt scan.mk signature (call BuildPackage/KernelPackage)")
+    has_luci_mk = "luci.mk" in txt
+    if "define Package/luci-i18n-" in txt:
+        if "HIDDEN:=1" not in txt:
+            ow_errs.append(f"{rel_mk}: manual luci-i18n-* missing HIDDEN:=1")
+        if "DEFAULT:=LUCI_LANG_" not in txt:
+            ow_errs.append(f"{rel_mk}: manual luci-i18n-* missing DEFAULT:=LUCI_LANG_*")
+        if re.search(r"define Package/luci-i18n-[\s\S]*?DEPENDS:=\+luci-app-", txt):
+            ow_errs.append(f"{rel_mk}: manual luci-i18n-* must use DEPENDS:=luci-app-* without leading '+'")
+        if "luci.languages." not in txt:
+            ow_errs.append(f"{rel_mk}: manual luci-i18n-* missing /etc/uci-defaults luci.languages registration")
+    if (not has_luci_mk) and ("CATEGORY:=LuCI" in txt) and ("/postinst" not in txt):
+        ow_errs.append(f"{rel_mk}: manual LuCI app package missing /postinst (cache flush + rpcd reload)")
+assert not ow_errs, "OpenWrt compatibility gate failed:\n  " + "\n  ".join(ow_errs)
+print(f"OpenWrt Makefile/LuCI compatibility gate across {ow_checked} package Makefiles: PASS")
 PY
 
 echo "=== [6/6] Binary/artifact hygiene ==="
