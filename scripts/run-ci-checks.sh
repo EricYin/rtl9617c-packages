@@ -27,21 +27,23 @@ trap 'rm -rf "$TMPD"' EXIT
 
 UCODE_BIN="${UCODE_BIN:-$(command -v ucode || true)}"
 UCODE_SO_ARGS=()
+UCODE_BUILD_DIR=""
 if [ -z "$UCODE_BIN" ] && [ "$BUILD_UCODE" = "1" ]; then
-	echo "=== [0/6] Building pinned host ucode ($UCODE_SHA, fs + math) ==="
+	echo "=== [0/6] Building pinned host ucode ($UCODE_SHA, fs + math + socket) ==="
 	git init -q "$TMPD/ucode"
 	git -C "$TMPD/ucode" fetch --depth=1 https://github.com/ucode-lang/ucode.git "$UCODE_SHA"
 	git -C "$TMPD/ucode" checkout -q FETCH_HEAD
 	cmake -S "$TMPD/ucode" -B "$TMPD/ucode-build" \
-		-DFS_SUPPORT=ON -DMATH_SUPPORT=ON \
+		-DFS_SUPPORT=ON -DMATH_SUPPORT=ON -DSOCKET_SUPPORT=ON \
 		-DDEBUG_SUPPORT=OFF -DIO_SUPPORT=OFF -DNETADDR_SUPPORT=OFF \
 		-DFFI_SUPPORT=OFF -DUBUS_SUPPORT=OFF -DUCI_SUPPORT=OFF \
 		-DRTNL_SUPPORT=OFF -DNL80211_SUPPORT=OFF -DRESOLV_SUPPORT=OFF \
 		-DSTRUCT_SUPPORT=OFF -DULOOP_SUPPORT=OFF -DLOG_SUPPORT=OFF \
-		-DSOCKET_SUPPORT=OFF -DSERIAL_SUPPORT=OFF -DZLIB_SUPPORT=OFF \
+		-DSERIAL_SUPPORT=OFF -DZLIB_SUPPORT=OFF \
 		-DDIGEST_SUPPORT=OFF -DDIGEST_SUPPORT_EXTENDED=OFF
 	cmake --build "$TMPD/ucode-build" -j"$(nproc)"
 	UCODE_BIN="$TMPD/ucode-build/ucode"
+	UCODE_BUILD_DIR="$TMPD/ucode-build"
 	UCODE_SO_ARGS=(-L "$TMPD/ucode-build/*.so")
 fi
 
@@ -70,12 +72,26 @@ make -C "$ROOT/rtl9617c-pon-control/tests" check
 CARGO_TARGET_DIR="$TMPD/cargo-pon" cargo test \
 	--manifest-path "$ROOT/rtl9617c-pon-control/omci/Cargo.toml" --locked
 
-echo "=== [3/6] ucode unit tests (QoS v1/v2) & full ucode -c compile check across all feed packages ==="
+echo "=== [3/6] ucode unit tests (QoS v1/v2, NAS, Syslog, IPTV, MultiWAN) & full ucode -c compile check ==="
 if [ -n "$UCODE_BIN" ]; then
 	(cd "$ROOT/luci-app-rtl9617c-qos" && \
 		"$UCODE_BIN" "${UCODE_SO_ARGS[@]}" -L "$PWD/root/usr/share/ucode/*.uc" tests/test_qos.uc)
 	(cd "$ROOT/luci-app-rtl9617c-qos-v2" && \
 		"$UCODE_BIN" "${UCODE_SO_ARGS[@]}" -L "$PWD/root/usr/share/ucode/*.uc" tests/test_qos_v2.uc)
+	(cd "$ROOT/luci-app-rtl9617c-qos-v2" && \
+		"$UCODE_BIN" "${UCODE_SO_ARGS[@]}" -L "$PWD/root/usr/share/ucode/*.uc" tests/test_nas.uc)
+	(cd "$ROOT/luci-app-rtl9617c-qos-v2" && \
+		"$UCODE_BIN" "${UCODE_SO_ARGS[@]}" -L "$PWD/root/usr/share/ucode/*.uc" tests/test_syslog.uc "$TMPD/test_syslog_state.json")
+	if [ -n "$UCODE_BUILD_DIR" ] && [ -f "$UCODE_BUILD_DIR/socket.so" ]; then
+		if command -v curl >/dev/null 2>&1; then
+			PYTHONDONTWRITEBYTECODE=1 python3 \
+				"$ROOT/luci-app-rtl9617c-qos-v2/tests/test_audit_nas.py" \
+				"$UCODE_BIN" "$UCODE_BUILD_DIR"
+		fi
+		PYTHONDONTWRITEBYTECODE=1 python3 \
+			"$ROOT/luci-app-rtl9617c-qos-v2/tests/test_audit_syslog.py" \
+			"$UCODE_BUILD_DIR"
+	fi
 	(cd "$ROOT/luci-app-rtl9617c-iptv-v2" && \
 		"$UCODE_BIN" "${UCODE_SO_ARGS[@]}" -L "$PWD/root/usr/share/ucode/*.uc" tests/test_iptv_v2.uc)
 	(cd "$ROOT/luci-app-rtl9617c-multiwan" && \
@@ -83,6 +99,7 @@ if [ -n "$UCODE_BIN" ]; then
 
 	mkdir -p "$TMPD/ucode-stubs"
 	printf 'export function cursor() { return null; }\n' > "$TMPD/ucode-stubs/uci.uc"
+	printf 'export function connect() { return null; }\nexport function create() { return null; }\nexport function error() { return ""; }\nexport const AF_INET = 2;\nexport const AF_INET6 = 10;\nexport const SOCK_DGRAM = 2;\n' > "$TMPD/ucode-stubs/socket.uc"
 
 	# Isolate ucode -L search paths per package (nearest parent Makefile, supporting
 	# nested multi-package submodules like rtl9617c-fxs/rtl9617c-fxs/) so accidental
@@ -116,6 +133,48 @@ if [ -n "$UCODE_BIN" ]; then
 		exit 1
 	fi
 	echo "ucode files syntax-checked with per-package -L isolation: $uc_count (0 errors)"
+
+	# Guard against forward calls to top-level ucode function declarations (ucode does not hoist functions)
+	ROOT="$ROOT" python3 - <<'PY'
+import os, re, sys
+root = os.environ["ROOT"]
+issues = []
+checked = 0
+for dirpath, dirnames, filenames in os.walk(root):
+    dirnames[:] = [d for d in dirnames if d not in (".git", "target")]
+    for fn in sorted(filenames):
+        p = os.path.join(dirpath, fn)
+        is_uc = fn.endswith(".uc") or "/rpcd/ucode/" in p
+        if not is_uc:
+            try:
+                first = open(p, "rb").readline(80)
+                is_uc = first.startswith(b"#!") and b"ucode" in first
+            except OSError:
+                continue
+        if not is_uc:
+            continue
+        checked += 1
+        lines = open(p, encoding="utf-8", errors="replace").readlines()
+        defs = {}
+        for i, l in enumerate(lines, 1):
+            m = re.match(r"^(?:export\s+)?function\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(", l)
+            if m:
+                defs[m.group(1)] = i
+        for i, l in enumerate(lines, 1):
+            s = l.strip()
+            if s.startswith("//") or s.startswith("*") or s.startswith("/*"):
+                continue
+            code = re.sub(r"'[^']*'|\"[^\"]*\"|`[^`]*`", "''", l)
+            for name, dl in defs.items():
+                if i < dl and re.search(rf"(?<![.\w]){name}\s*\(", code):
+                    issues.append(f"{os.path.relpath(p, root)}:{i}: forward call to {name}() defined on line {dl}")
+if issues:
+    print("FAIL: ucode top-level forward function reference(s) found:", file=sys.stderr)
+    for it in issues:
+        print("  " + it, file=sys.stderr)
+    sys.exit(1)
+print(f"ucode top-level function declaration order guard: {checked} files checked (0 forward calls)")
+PY
 else
 	echo "ERROR: ucode not found (set UCODE_BIN=/path/to/ucode or pass --build-ucode)" >&2
 	exit 1
@@ -225,6 +284,7 @@ if command -v node >/dev/null 2>&1; then
 		js_count=$((js_count + 1))
 	done < <(find "$ROOT" -type f -name '*.js' ! -path '*/.git/*' ! -path '*/target/*' -print0)
 	echo "JS files checked with node --check: $js_count (0 errors)"
+	(cd "$ROOT/luci-app-rtl9617c-qos-v2" && node tests/test_syslog_ui.js)
 elif [ "${CI:-}" = "true" ]; then
 	echo "FAIL: node is required in CI to validate JS syntax" >&2
 	exit 1
