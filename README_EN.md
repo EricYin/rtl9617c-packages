@@ -2,11 +2,11 @@
 
 # 🚀 rtl9617c-packages
 
-**Full-Stack Open-Source Silicon Package Feed for Realtek RTL9617C (Taurus) — Shared Across OpenWrt & ImmortalWrt**
+**Full-Stack Open-Source Silicon Package Feed for Realtek Taurus (RTL9617C / RTL9615C / RTL9607DM) — Shared Across OpenWrt & ImmortalWrt**
 
 [简体中文](README.md) | **English**
 
-*10G Asymmetric PON (10G EPON / XG-PON) · Dual 800 MHz PE Bare-Metal Offload · Open-Source Wi-Fi WFO · First-Packet L7 DPI 0% CPU Hardware SQM · FTTR Optical Control · Native ARM64 FXS Telephony & Retro 56k Dial-Up*
+*GPON / EPON / 10G PON (10G EPON / XG-PON) · Dual 800 MHz PE Bare-Metal Offload · Open-Source Wi-Fi WFO · First-Packet L7 DPI 0% CPU Hardware SQM · FTTR Optical Control · Native ARM64 FXS Telephony & Retro 56k Dial-Up*
 
 [![License: GPL-2.0](https://img.shields.io/badge/License-GPL--2.0-blue.svg)](LICENSE)
 [![Target: RTL9617C](https://img.shields.io/badge/Target-Realtek%20RTL9617C%20(Taurus)-brightgreen.svg)](#supported-devices--main-trees)
@@ -19,7 +19,7 @@
 
 ## 🌟 Why `rtl9617c-packages`?
 
-Realtek **RTL9617C (Taurus)** packs an extraordinary set of hardware engines onto one SoC: a quad-core ARM64 CPU, 10G PON MAC, **L2/L3 Hardware Forwarding Engines (FE)**, **L2/L3 Traffic Engineering (TE / POL1 / POL2 / WRED / 8-VoQ)**, an **on-die Crypto Engine**, **two 800 MHz Taroko MIPS Packet Engines (PE0 / PE1)**, and a **ZSI voice bus**.
+Realtek's **Taurus SoC family (RTL9617C / RTL9615C / RTL9607DM)** packs an extraordinary set of hardware engines onto one die: dual/quad-core ARM64 Cortex-A55 CPUs, GPON / EPON / 10G PON MAC, **L2/L3 Hardware Forwarding Engines (FE)**, **L2/L3 Traffic Engineering (TE / POL1 / POL2 / WRED / 8-VoQ)**, an **on-die Crypto Engine**, **two 800 MHz Taroko MIPS Packet Engines (PE0 / PE1)**, and a **ZSI / PCM / ISI voice bus**.
 
 This feed unlocks every piece of that hardware in **100% open-source, cleanly decoupled packages** shared seamlessly between OpenWrt and ImmortalWrt, paired with a unified modern bilingual (English / Simplified Chinese) LuCI experience:
 
@@ -98,13 +98,13 @@ flowchart TB
         C_FXS["rtl9617c-fxs<br/>kmod-rtl9617c-fxs + Optional fxs-h248d / fxs-v90d"]
     end
 
-    subgraph HW["💎 Realtek RTL9617C (Taurus) Silicon Engines"]
-        H_PON["10G PON MAC + BOSA"]
+    subgraph HW["💎 Realtek Taurus (RTL9617C / 9615C / 9607DM) Silicon Engines"]
+        H_PON["GPON / EPON / 10G PON MAC + BOSA"]
         H_FE["L2FE / L3FE / L3TE (POL1/POL2/WRED/8-VoQ) + Crypto"]
         H_PE["Dual 800 MHz Taroko PE0 / PE1"]
         H_WIFI["rtw89 (RTL8852CE / RTL8192XBE)"]
         H_FPGA["Cane 2.5G FTTR FPGA"]
-        H_SLIC["SSP0 + DMA_SSP + ZSI (Le9641/Le9643)"]
+        H_SLIC["SSP0 + DMA_SSP (Le964x / PEF31001 / Si32192)"]
     end
 
     U_PON --> C_PON --> H_PON
@@ -125,7 +125,7 @@ All modules are maintained in dedicated standalone repositories linked here as G
 ### 📡 Optical Access & System Control
 | Submodule | Standalone Repository | Key Selling Points | License |
 | :--- | :--- | :--- | :---: |
-| `rtl9617c-pon-control` | [crysister/rtl9617c-pon-control](https://github.com/crysister/rtl9617c-pon-control/blob/main/README_EN.md) | Native C11 + Rust PON control suite (`pon-oamd` / `pon-omcid` / `pon-identity` / `pon-status` / `pon-leds`) for 10G EPON (Asymmetric) / XG-PON registration & provisioning (actual modes depend on onboard laser hardware) | GPL-2.0 |
+| `rtl9617c-pon-control` | [crysister/rtl9617c-pon-control](https://github.com/crysister/rtl9617c-pon-control/blob/main/README_EN.md) | Native C11 + Rust PON control suite (`pon-oamd` / `pon-omcid` / `pon-identity` / `pon-status` / `pon-leds`) for GPON / EPON / 10G EPON (Asymmetric) / XG-PON registration & provisioning (actual modes depend on SoC & onboard laser hardware) | GPL-2.0 |
 | `luci-app-rtl9617c-pon` | [crysister/luci-app-rtl9617c-pon](https://github.com/crysister/luci-app-rtl9617c-pon/blob/main/README_EN.md) | Full-stack ONU Web UI: A2h optical DDMI telemetry, LOID/SN auth, L2/L3 FE offload visibility, TRNG entropy, and **SoC 6–8 step OPP CPU frequency scaling** | GPL-2.0 |
 
 ### ⚡ Dual PE Coprocessors & Wi-Fi Hardware Offload
@@ -160,7 +160,7 @@ All modules are maintained in dedicated standalone repositories linked here as G
 ### ☎️ Native ARM64 FXS Telephony, H.248 Voice Gateway & Optional Retro 56k Dial-Up
 | Submodule | Standalone Repository | Key Selling Points | License |
 | :--- | :--- | :--- | :---: |
-| `rtl9617c-fxs` | [crysister/rtl9617c-fxs](https://github.com/crysister/rtl9617c-fxs/blob/main/README_EN.md) | Native ARM64 `Le9641`/`Le9643` ZSI & `PEF31001` PCM driver (`/dev/fxs0` + ALSA `hw:0,0`, **0% PE0/PE1 usage**, auto-disabled on PT1500-H01), `fxs-bridge` tools, 3-tab LuCI dashboard, plus **optional pure-C11 zero-Python H.248/MEGACO carrier voice gateway (`rtl9617c-fxs-h248`)** and **unselected-by-default retro 56k V.92/V.90 dial-up PPP server (`rtl9617c-fxs-v90d`)** | GPL-2.0 |
+| `rtl9617c-fxs` | [crysister/rtl9617c-fxs](https://github.com/crysister/rtl9617c-fxs/blob/main/README_EN.md) | Native ARM64 `Le9641`/`Le9643` ZSI, `PEF31001` PCM & `Si32192-FM1` ISI driver (`/dev/fxs0` + ALSA `hw:0,0`, **0% PE0/PE1 usage**, auto-disabled on PT1500-H01), `fxs-bridge` tools, LuCI dashboard, plus **optional pure-C11 zero-Python H.248/MEGACO & SIP voice gateways (`rtl9617c-fxs-h248` / `rtl9617c-fxs-sip`)** and **unselected-by-default retro 56k V.92/V.90 dial-up PPP server (`rtl9617c-fxs-v90d`)** | GPL-2.0 |
 
 ---
 
@@ -170,8 +170,8 @@ All modules are maintained in dedicated standalone repositories linked here as G
 
 | Main Tree Repository | Role | Verified Hardware |
 | :--- | :--- | :--- |
-| [**lyq1996/rtl9617c-openwrt**](https://github.com/lyq1996/rtl9617c-openwrt) | **OpenWrt main tree** (`refactor` branch, Linux 6.18; pre-configures this feed in `feeds.conf.default`) | **Youhua PT1500-H10 / H01 2.5G**, **PT1570-H10-CU / R10-4GE**, **Tianyi TYFZA1 2.5G / 4GE (FPGA & UMM1001M ASIC)** |
-| [**crysister/rtl9617c-immortalwrt**](https://github.com/crysister/rtl9617c-immortalwrt) | **ImmortalWrt main tree** (`master` branch; pre-integrated with full QoS/PE/FXS/FTTR support) | Same RTL9617C (Taurus) family devices |
+| [**lyq1996/rtl9617c-openwrt**](https://github.com/lyq1996/rtl9617c-openwrt) | **OpenWrt main tree** (`refactor` branch, Linux 6.18; pre-configures this feed in `feeds.conf.default`) | **Youhua PT1500-H10 / H01 2.5G (RTL9617C)**, **PT1570-H10-CU / R10-4GE**, **Tianyi TYFZA1 2.5G / 4GE (FPGA & UMM1001M)**, **Tianyi TYFCA1 2.5G (RTL9607DM)** |
+| [**crysister/rtl9617c-immortalwrt**](https://github.com/crysister/rtl9617c-immortalwrt) | **ImmortalWrt main tree** (`master` branch; pre-integrated with full QoS/PE/FXS/FTTR support) | Same Realtek Taurus (RTL9617C / 9615C / 9607DM) family including **Generic X67S (RTL9615C dual-core)** |
 
 ---
 

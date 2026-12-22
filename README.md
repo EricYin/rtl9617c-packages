@@ -2,9 +2,9 @@
 
 # 🚀 rtl9617c-packages
 
-**Realtek RTL9617C (Taurus) 开源硬件全栈软件包源（OpenWrt / ImmortalWrt 通用 Feed）**
+**Realtek Taurus 家族（RTL9617C / RTL9615C / RTL9607DM）开源硬件全栈软件包源（OpenWrt / ImmortalWrt 通用 Feed）**
 
-*10G 非对称 PON（10G EPON / XG-PON）· 双核 800 MHz PE 裸机卸载 · 开源 Wi-Fi WFO 硬件加速 · 首包七层 DPI 0% CPU 硬件流控 · FTTR 全光组网 · 原生 ARM64 电话口 & 56k 复古拨号*
+*GPON / EPON / 10G PON（10G EPON / XG-PON）· 双核 800 MHz PE 裸机卸载 · 开源 Wi-Fi WFO 硬件加速 · 首包七层 DPI 0% CPU 硬件流控 · FTTR 全光组网 · 原生 ARM64 电话口 & 56k 复古拨号*
 
 **简体中文** | [English](README_EN.md)
 
@@ -19,7 +19,7 @@
 
 ## 🌟 为什么选择 `rtl9617c-packages`？
 
-Realtek **RTL9617C (Taurus)** 是一颗规格极其豪华的光猫路由 SoC：内建四核 ARM64 CPU、10G PON MAC、**L2/L3 硬件转发引擎（FE）**、**L2/L3 流量工程（TE / POL1 / POL2 / WRED / 8-VoQ）**、**片上密码引擎**、**两颗 800 MHz Taroko MIPS 协处理器（PE0 / PE1）** 以及 **ZSI 语音总线**。
+Realtek **Taurus 家族（RTL9617C / RTL9615C / RTL9607DM 等）**是一系列规格强悍的光猫路由 SoC：内建双核/四核 ARM64 Cortex-A55 CPU、GPON / EPON / 10G PON MAC、**L2/L3 硬件转发引擎（FE）**、**L2/L3 流量工程（TE / POL1 / POL2 / WRED / 8-VoQ）**、**片上密码引擎**、**两颗 800 MHz Taroko MIPS 协处理器（PE0 / PE1）** 以及 **ZSI / PCM / ISI 语音总线**。
 
 本软件源以**彻底开源、零主树侵入、OpenWrt 与 ImmortalWrt 双平台共用**为设计原则，将芯片里每一寸被原厂闭源系统封存的硬件能力全部解放，并提供统一、现代、高颜值的中英双语 LuCI 控制界面：
 
@@ -98,13 +98,13 @@ flowchart TB
         C_FXS["rtl9617c-fxs<br/>kmod-rtl9617c-fxs + 可选 fxs-h248d / fxs-v90d"]
     end
 
-    subgraph HW["💎 Realtek RTL9617C (Taurus) 片上硬件引擎"]
-        H_PON["10G PON MAC + BOSA"]
+    subgraph HW["💎 Realtek Taurus (RTL9617C / 9615C / 9607DM) 片上硬件引擎"]
+        H_PON["GPON / EPON / 10G PON MAC + BOSA"]
         H_FE["L2FE / L3FE / L3TE (POL1/POL2/WRED/8-VoQ) + Crypto"]
         H_PE["双核 800 MHz Taroko PE0 / PE1"]
         H_WIFI["rtw89 (RTL8852CE / RTL8192XBE)"]
         H_FPGA["Cane 2.5G FTTR FPGA"]
-        H_SLIC["SSP0 + DMA_SSP + ZSI (Le9641/Le9643)"]
+        H_SLIC["SSP0 + DMA_SSP (Le964x / PEF31001 / Si32192)"]
     end
 
     U_PON --> C_PON --> H_PON
@@ -125,7 +125,7 @@ flowchart TB
 ### 📡 光接入与系统控制
 | 模块目录 | 独立子仓库 | 核心卖点与说明 | 协议 |
 | :--- | :--- | :--- | :---: |
-| `rtl9617c-pon-control` | [crysister/rtl9617c-pon-control](https://github.com/crysister/rtl9617c-pon-control) | 原生 C11 + Rust PON 控制套件（`pon-oamd` / `pon-omcid` / `pon-identity` / `pon-status` / `pon-leds`），支持 10G EPON（非对称）/ XG-PON 认证与业务下发（实际可用协议取决于板载激光头硬件） | GPL-2.0 |
+| `rtl9617c-pon-control` | [crysister/rtl9617c-pon-control](https://github.com/crysister/rtl9617c-pon-control) | 原生 C11 + Rust PON 控制套件（`pon-oamd` / `pon-omcid` / `pon-identity` / `pon-status` / `pon-leds`），支持 GPON / EPON / 10G EPON（非对称）/ XG-PON 认证与业务下发（实际可用协议取决于 SoC 与板载激光头硬件） | GPL-2.0 |
 | `luci-app-rtl9617c-pon` | [crysister/luci-app-rtl9617c-pon](https://github.com/crysister/luci-app-rtl9617c-pon) | ONU 全栈 Web 管理界面：A2h 光功率 DDMI 遥测、LOID/SN 认证、L2/L3 FE 硬件转发透视、TRNG 熵源及 **SoC CPU 6–8 档 OPP 动态调频** | GPL-2.0 |
 
 ### ⚡ 双核 PE 协处理器与 Wi-Fi 硬件卸载
@@ -160,7 +160,7 @@ flowchart TB
 ### ☎️ 原生 ARM64 电话口、H.248 语音网关与可选 56k 复古拨号
 | 模块目录 | 独立子仓库 | 核心卖点与说明 | 协议 |
 | :--- | :--- | :--- | :---: |
-| `rtl9617c-fxs` | [crysister/rtl9617c-fxs](https://github.com/crysister/rtl9617c-fxs) | 原生 ARM64 `Le9641`/`Le9643` ZSI 与 `PEF31001` PCM 驱动（`/dev/fxs0` + ALSA `hw:0,0`，**PE0/PE1 零占用**，PT1500-H01 自动屏蔽）、`fxs-bridge` 诊断工具、LuCI 三标签页管理面板，以及**可选纯 C11 零 Python H.248/MEGACO 固话语音网关（`rtl9617c-fxs-h248`）**与**默认不勾选的复古 56k V.92/V.90 拨号 PPP 服务器（`rtl9617c-fxs-v90d`）** | GPL-2.0 |
+| `rtl9617c-fxs` | [crysister/rtl9617c-fxs](https://github.com/crysister/rtl9617c-fxs) | 原生 ARM64 `Le9641`/`Le9643` ZSI、`PEF31001` PCM 与 `Si32192-FM1` ISI 驱动（`/dev/fxs0` + ALSA `hw:0,0`，**PE0/PE1 零占用**，PT1500-H01 自动屏蔽）、`fxs-bridge` 诊断工具、LuCI 管理面板，以及**可选纯 C11 零 Python H.248/MEGACO 与 SIP 固话语音网关（`rtl9617c-fxs-h248` / `rtl9617c-fxs-sip`）**及**默认不勾选的复古 56k V.92/V.90 拨号 PPP 服务器（`rtl9617c-fxs-v90d`）** | GPL-2.0 |
 
 ---
 
@@ -170,8 +170,8 @@ flowchart TB
 
 | 关联主仓库 | 定位 | 已验证代表机型 |
 | :--- | :--- | :--- |
-| [**crysister/rtl9617c-immortalwrt**](https://github.com/crysister/rtl9617c-immortalwrt) | ImmortalWrt RTL9617C 维护主树（Linux 6.18，`feeds.conf.default` 已内置本 Feed） | **友华 PT1500-H10 / H01 2.5G**、**PT1570-H10-CU / R10-4GE**、**天邑 TYFZA1 2.5G / 4GE（FPGA & UMM1001M ASIC）** |
-| [**lyq1996/rtl9617c-openwrt**](https://github.com/lyq1996/rtl9617c-openwrt) | OpenWrt 上游重构主树（Linux 6.18，`feeds.conf.default` 已内置本 Feed） | 同上 RTL9617C (Taurus) 家族机型 |
+| [**crysister/rtl9617c-immortalwrt**](https://github.com/crysister/rtl9617c-immortalwrt) | ImmortalWrt Taurus 家族维护主树（Linux 6.18，`feeds.conf.default` 已内置本 Feed） | **友华 PT1500-H10 / H01 2.5G（RTL9617C）**、**PT1570-H10-CU / R10-4GE**、**天邑 TYFZA1 2.5G / 4GE（FPGA & UMM1001M）**、**天邑 TYFCA1 2.5G（RTL9607DM）**、**X67S（RTL9615C 双核）** |
+| [**lyq1996/rtl9617c-openwrt**](https://github.com/lyq1996/rtl9617c-openwrt) | OpenWrt 上游重构主树（Linux 6.18，`feeds.conf.default` 已内置本 Feed） | 同上 Realtek Taurus（RTL9617C / 9615C / 9607DM）家族机型 |
 
 ---
 
