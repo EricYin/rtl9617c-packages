@@ -28,7 +28,7 @@
 	branch = main
 [submodule "openwrt-fttr"]
 	path = openwrt-fttr
-	url = https://github.com/LazuliKao/openwrt-fttr.git
+	url = https://github.com/crysister/openwrt-fttr.git
 	branch = main
 [submodule "luci-app-fttr"]
 	path = luci-app-fttr

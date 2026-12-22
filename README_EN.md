@@ -26,7 +26,7 @@ This feed unlocks every piece of that hardware in **100% open-source, cleanly de
 - **🔓 100% Open-Source Native Stack (Zero Vendor Black Boxes)**: Native C11 + Rust PON control plane (OAM / OMCI), source-built Taroko MIPS wireless WFO firmware (`pe-radio.bin`) and <32 KiB IMEM wired PE firmware (`pe-offload.bin`), and native ARM64 FXS telephony without closed-source MIPS `dsp.img`.
 - **⚡ 0% Steady-State CPU Hardware Pipelines**: Line-rate 10G PON / 2.5G LAN forwarding, first-packet L7 DPI with Delay Gate hardware handoff, per-device & per-app/domain ASIC token buckets, silicon-level 64-slot POL2 behavior audit, and open-source multi-SSID Wi-Fi WFO offload.
 - **💎 Unlocks Both 800 MHz PE0 / PE1 Coprocessors**: On wired ONTs, PE0/PE1 run non-exclusive **FQ-CoDel / IPSec ESP / SRv6 / IPTV Multicast / L3QM Direct-RX** with automatic idle clock power-gating (`PD_OFFLOAD`); on wireless ONTs, switch straight into **WFO mode**; and FXS runs natively on ARM64 with **0% PE usage**.
-- **🛡️ Cleanly Scoped & Modular**: All RTL9617C-specific packages are scoped to `@TARGET_rtl9617c` (while generic FTTR modules support multi-platform builds); optional kernel features probe cleanly at runtime; and non-FXS boards (such as Youhua PT1500-H01) automatically disable the FXS driver and hide its LuCI menu.
+- **🛡️ Cleanly Scoped & Modular**: All Realtek Taurus packages declare `@(TARGET_taurus||TARGET_rtl9617c)` (supporting both ImmortalWrt's `taurus` target and OpenWrt's `rtl9617c` target, while generic FTTR modules support multi-platform builds); optional kernel features probe cleanly at runtime; and non-FXS boards (such as Youhua PT1500-H01) automatically disable the FXS driver and hide its LuCI menu.
 
 ---
 
@@ -227,7 +227,7 @@ Overview SoC temperature (`luci-app-rtl9617c-status-temp`) and other lightweight
 ### 5. Host Toolchain Notes
 - **PON OMCI (`rtl9617c-pon-control`) & FTTR (`openwrt-fttr`)**: Requires Rust `cargo` + `aarch64-unknown-linux-musl` target on the build host (or OpenWrt `staging_dir` Rust).
 - **PE Bare-Metal Firmware (`rtl9617c-pe-offload` & `rtl9617c-wfo-firmware`)**: Always compiled from source during package build (`pe-offload.bin` / `pe-radio.bin`); requires MIPS-capable `clang`, `ld.lld`, `llvm-objcopy`, `llvm-objdump`, and `python3`.
-- **Target Isolation**: All RTL9617C-specific packages declare `@TARGET_rtl9617c`, preventing dependency pollution on non-`rtl9617c` targets (generic FTTR packages `openwrt-fttr` and `luci-app-fttr` remain multi-platform).
+- **Target Isolation**: All Realtek Taurus packages declare `@(TARGET_taurus||TARGET_rtl9617c)` for dual compatibility with ImmortalWrt (`taurus`) and OpenWrt (`rtl9617c`), preventing dependency pollution on unrelated targets (generic FTTR packages `openwrt-fttr` and `luci-app-fttr` remain multi-platform).
 
 ---
 

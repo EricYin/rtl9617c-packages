@@ -26,7 +26,7 @@ Realtek **Taurus 家族（RTL9617C / RTL9615C / RTL9607DM 等）**是一系列�
 - **🔓 100% 开源原生，彻底告别闭源黑盒**：原生 C11 + Rust PON 协议栈（OAM / OMCI）、源码实时编译的 Taroko MIPS 无线 WFO 固件（`pe-radio.bin`）与 <32 KiB IMEM 有线 PE 固件（`pe-offload.bin`）、零闭源 `dsp.img` 的原生 ARM64 FXS 电话口驱动。
 - **⚡ 稳态 0% CPU 满速硬件流水线**：从 10G PON / 2.5G LAN 有线转发、首包七层 DPI 智能流控、单设备/应用/域名芯片令牌桶限速、芯片级行为审计，到 **开源多 SSID Wi-Fi WFO 硬件卸载**，稳态大流量几乎不占 ARM 主核。
 - **💎 彻底唤醒双核 800 MHz PE0 / PE1 协处理器**：无无线机型用 PE 跑 **FQ-CoDel / IPSec ESP / SRv6 / IPTV 组播 / L3QM 直通收包**，闲时自动关钟省电；带无线机型一键切入 **WFO 模式**压榨无线极限；且 FXS 电话口走原生 ARM64，**完全不抢占 PE 算力**。
-- **🛡️ 解耦共存，按平台隔离**：所有 RTL9617C 专用软件包均带 `@TARGET_rtl9617c` 作用域（通用 FTTR 模块支持多平台独立启用），绝不污染其他平台编译；可选内核扩展均在运行期自动探测优雅降级；无电话口机型（如 PT1500-H01）自动屏蔽 FXS 驱动并隐藏 LuCI 菜单。
+- **🛡️ 解耦共存，按平台隔离**：所有 Realtek Taurus 专用软件包均带 `@(TARGET_taurus||TARGET_rtl9617c)` 双目标作用域（同时兼容 ImmortalWrt `taurus` 目标与 OpenWrt `rtl9617c` 目标，通用 FTTR 模块支持多平台独立启用），绝不污染其他平台编译；可选内核扩展均在运行期自动探测优雅降级；无电话口机型（如 PT1500-H01）自动屏蔽 FXS 驱动并隐藏 LuCI 菜单。
 
 ---
 
@@ -227,7 +227,7 @@ src-git rtl9617c https://github.com/crysister/rtl9617c-packages.git
 ### 5. 编译环境说明
 - **PON OMCI (`rtl9617c-pon-control`) / FTTR (`openwrt-fttr`)**：需要宿主机具备 Rust `cargo` 及 `aarch64-unknown-linux-musl` target（或使用 OpenWrt `staging_dir` 提供的 Rust 工具链）。
 - **PE 裸机固件 (`rtl9617c-pe-offload` & `rtl9617c-wfo-firmware`)**：每次构建均从源码实时编译 `pe-offload.bin` / `pe-radio.bin`，需要宿主机具备支持 MIPS 目标的 `clang`、`ld.lld`、`llvm-objcopy`、`llvm-objdump` 及 `python3`。
-- **目标隔离**：所有 RTL9617C 专用软件包均限定 `@TARGET_rtl9617c`，不会对其他架构/目标产生依赖污染（通用 FTTR 软件包 `openwrt-fttr` / `luci-app-fttr` 支持多平台独立构建）。
+- **目标隔离**：所有 Realtek Taurus 专用软件包均限定 `@(TARGET_taurus||TARGET_rtl9617c)`，同时兼容 ImmortalWrt `taurus` 与 OpenWrt `rtl9617c` 目标，不会对其他架构/目标产生依赖污染（通用 FTTR 软件包 `openwrt-fttr` / `luci-app-fttr` 支持多平台独立构建）。
 
 ---
 
