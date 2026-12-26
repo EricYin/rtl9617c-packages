@@ -23,7 +23,7 @@ Realtek **Taurus 家族（RTL9617C / RTL9615C / RTL9607DM 等）**是一系列�
 
 本软件源以**彻底开源、零主树侵入、OpenWrt 与 ImmortalWrt 双平台共用**为设计原则，将芯片里每一寸被原厂闭源系统封存的硬件能力全部解放，并提供统一、现代、高颜值的中英双语 LuCI 控制界面：
 
-- **🔓 100% 开源原生，彻底告别闭源黑盒**：原生 C11 + Rust PON 协议栈（OAM / OMCI）、源码实时编译的 Taroko MIPS 无线 WFO 固件（`pe-radio.bin`）与 <32 KiB IMEM 有线 PE 固件（`pe-offload.bin`）、零闭源 `dsp.img` 的原生 ARM64 FXS 电话口驱动。
+- **🔓 100% 开源原生，彻底告别闭源黑盒**：原生 C11 + Rust PON 协议栈（OAM / OMCI）、源码实时编译的 Taroko MIPS 无线 WFO 固件（`pe-radio-{rx,tx}.bin`）与 <32 KiB IMEM 有线 PE 固件（`pe-offload.bin`）、零闭源 `dsp.img` 的原生 ARM64 FXS 电话口驱动。
 - **⚡ 稳态 0% CPU 满速硬件流水线**：从 10G PON / 2.5G LAN 有线转发、首包七层 DPI 智能流控、单设备/应用/域名芯片令牌桶限速、芯片级行为审计，到 **开源多 SSID Wi-Fi WFO 硬件卸载**，稳态大流量几乎不占 ARM 主核。
 - **💎 彻底唤醒双核 800 MHz PE0 / PE1 协处理器**：无无线机型用 PE 跑 **FQ-CoDel / IPSec ESP / SRv6 / IPTV 组播 / L3QM 直通收包**，闲时自动关钟省电；带无线机型一键切入 **WFO 模式**压榨无线极限；且 FXS 电话口走原生 ARM64，**完全不抢占 PE 算力**。
 - **🛡️ 解耦共存，按平台隔离**：所有 Realtek Taurus 专用软件包均带 `@(TARGET_taurus||TARGET_rtl9617c)` 双目标作用域（同时兼容 ImmortalWrt `taurus` 目标与 OpenWrt `rtl9617c` 目标，通用 FTTR 模块支持多平台独立启用），绝不污染其他平台编译；可选内核扩展均在运行期自动探测优雅降级；无电话口机型（如 PT1500-H01）自动屏蔽 FXS 驱动并隐藏 LuCI 菜单。
@@ -70,7 +70,7 @@ Realtek **Taurus 家族（RTL9617C / RTL9615C / RTL9607DM 等）**是一系列�
     </td>
     <td width="50%">
       <img src="docs/images/pe-wfo.png" alt="天邑 TYFZA1 开源 Wi-Fi WFO 双核运行看板" width="100%" />
-      <p align="center"><b>📶 开源 Wi-Fi WFO 双核硬件卸载看板（TYFZA1）</b><br /><sub>源码构建 <code>pe-radio.bin</code> · phy0/phy1 双频激活、PE0 上行 / PE1 下行分工</sub></p>
+      <p align="center"><b>📶 开源 Wi-Fi WFO 双核硬件卸载看板（TYFZA1）</b><br /><sub>源码构建 <code>pe-radio-{rx,tx}.bin</code> · phy0/phy1 双频激活、PE0 上行 / PE1 下行分工</sub></p>
     </td>
   </tr>
 </table>
@@ -92,7 +92,7 @@ flowchart TB
     subgraph CORE["⚙️ 用户态控制面 & 树外内核引擎"]
         C_PON["rtl9617c-pon-control<br/>pon-oamd / Rust pon-omcid"]
         C_PE["rtl9617c-pe-offload<br/>kmod-rtl9617c-pe + Taroko 裸机固件"]
-        C_WFO["rtl9617c-wfo<br/>kmod-rtl9617c-wfo + 源码编译 pe-radio.bin"]
+        C_WFO["rtl9617c-wfo<br/>kmod-rtl9617c-wfo + 源码编译 pe-radio-{rx,tx}.bin"]
         C_DPI["kmod-rtl9617c-dpi<br/>首包七层 DPI / 反 BT / 审计"]
         C_FTTR["openwrt-fttr<br/>Rust fttrd + kmod-tyfza1-cane-fpga"]
         C_FXS["rtl9617c-fxs<br/>kmod-rtl9617c-fxs + 可选 fxs-h248d / fxs-v90d"]
@@ -133,7 +133,7 @@ flowchart TB
 | :--- | :--- | :--- | :---: |
 | `rtl9617c-pe-offload` | [crysister/rtl9617c-pe-offload](https://github.com/crysister/rtl9617c-pe-offload) | 零主树补丁树外驱动 `kmod-rtl9617c-pe` + **全源码构建** Taroko MIPS-I 裸机固件（`pe-offload.bin`，<32 KiB IMEM）：唤醒双核 800 MHz 算力承载 FQ-CoDel / IPSec / SRv6 / IPTV 组播 / L3QM 直通，空闲自动关钟省电 | GPL-2.0 |
 | `luci-app-rtl9617c-pe` | [crysister/luci-app-rtl9617c-pe](https://github.com/crysister/luci-app-rtl9617c-pe) | PE0 / PE1 实时监控看板：频率与利用率进度条、三态角色一键切换、在线核自检与密码引擎自检、特性占用表与一键关钟省电 | GPL-2.0 |
-| `rtl9617c-wfo` | [crysister/rtl9617c-wfo](https://github.com/crysister/rtl9617c-wfo) | 树外 `kmod-rtl9617c-wfo` + **全源码构建** `pe-radio.bin`：挂接开源 `rtw89` 实现多 SSID AP+STA 全双工无线硬件加速，支持 `rmmod` 安全卸载 | GPL-2.0 |
+| `rtl9617c-wfo` | [crysister/rtl9617c-wfo](https://github.com/crysister/rtl9617c-wfo) | 树外 `kmod-rtl9617c-wfo` + **全源码构建** `pe-radio-{rx,tx}.bin`：挂接开源 `rtw89` 实现多 SSID AP+STA 全双工无线硬件加速，支持 `rmmod` 安全卸载 | GPL-2.0 |
 
 ### 🚀 硬件 QoS 流控、首包 DPI 审计与底层芯片加速
 | 模块目录 | 独立子仓库 | 核心卖点与说明 | 协议 |
@@ -226,7 +226,7 @@ src-git rtl9617c https://github.com/crysister/rtl9617c-packages.git
 
 ### 5. 编译环境说明
 - **PON OMCI (`rtl9617c-pon-control`) / FTTR (`openwrt-fttr`)**：需要宿主机具备 Rust `cargo` 及 `aarch64-unknown-linux-musl` target（或使用 OpenWrt `staging_dir` 提供的 Rust 工具链）。
-- **PE 裸机固件 (`rtl9617c-pe-offload` & `rtl9617c-wfo-firmware`)**：每次构建均从源码实时编译 `pe-offload.bin` / `pe-radio.bin`，需要宿主机具备支持 MIPS 目标的 `clang`、`ld.lld`、`llvm-objcopy`、`llvm-objdump` 及 `python3`。
+- **PE 裸机固件 (`rtl9617c-pe-offload` & `rtl9617c-wfo-firmware`)**：每次构建均从源码实时编译 `pe-offload.bin` / `pe-radio-{rx,tx}.bin`，需要宿主机具备支持 MIPS 目标的 `clang`、`ld.lld`、`llvm-objcopy`、`llvm-objdump` 及 `python3`。
 - **目标隔离**：所有 Realtek Taurus 专用软件包均限定 `@(TARGET_taurus||TARGET_rtl9617c)`，同时兼容 ImmortalWrt `taurus` 与 OpenWrt `rtl9617c` 目标，不会对其他架构/目标产生依赖污染（通用 FTTR 软件包 `openwrt-fttr` / `luci-app-fttr` 支持多平台独立构建）。
 
 ---

@@ -23,7 +23,7 @@ Realtek's **Taurus SoC family (RTL9617C / RTL9615C / RTL9607DM)** packs an extra
 
 This feed unlocks every piece of that hardware in **100% open-source, cleanly decoupled packages** shared seamlessly between OpenWrt and ImmortalWrt, paired with a unified modern bilingual (English / Simplified Chinese) LuCI experience:
 
-- **🔓 100% Open-Source Native Stack (Zero Vendor Black Boxes)**: Native C11 + Rust PON control plane (OAM / OMCI), source-built Taroko MIPS wireless WFO firmware (`pe-radio.bin`) and <32 KiB IMEM wired PE firmware (`pe-offload.bin`), and native ARM64 FXS telephony without closed-source MIPS `dsp.img`.
+- **🔓 100% Open-Source Native Stack (Zero Vendor Black Boxes)**: Native C11 + Rust PON control plane (OAM / OMCI), source-built Taroko MIPS wireless WFO firmware (`pe-radio-{rx,tx}.bin`) and <32 KiB IMEM wired PE firmware (`pe-offload.bin`), and native ARM64 FXS telephony without closed-source MIPS `dsp.img`.
 - **⚡ 0% Steady-State CPU Hardware Pipelines**: Line-rate 10G PON / 2.5G LAN forwarding, first-packet L7 DPI with Delay Gate hardware handoff, per-device & per-app/domain ASIC token buckets, silicon-level 64-slot POL2 behavior audit, and open-source multi-SSID Wi-Fi WFO offload.
 - **💎 Unlocks Both 800 MHz PE0 / PE1 Coprocessors**: On wired ONTs, PE0/PE1 run non-exclusive **FQ-CoDel / IPSec ESP / SRv6 / IPTV Multicast / L3QM Direct-RX** with automatic idle clock power-gating (`PD_OFFLOAD`); on wireless ONTs, switch straight into **WFO mode**; and FXS runs natively on ARM64 with **0% PE usage**.
 - **🛡️ Cleanly Scoped & Modular**: All Realtek Taurus packages declare `@(TARGET_taurus||TARGET_rtl9617c)` (supporting both ImmortalWrt's `taurus` target and OpenWrt's `rtl9617c` target, while generic FTTR modules support multi-platform builds); optional kernel features probe cleanly at runtime; and non-FXS boards (such as Youhua PT1500-H01) automatically disable the FXS driver and hide its LuCI menu.
@@ -70,7 +70,7 @@ This feed unlocks every piece of that hardware in **100% open-source, cleanly de
     </td>
     <td width="50%">
       <img src="docs/images/en/pe-wfo.png" alt="Tianyi TYFZA1 Open-Source Wi-Fi WFO Dual-PE Dashboard" width="100%" />
-      <p align="center"><b>📶 Open-Source Wi-Fi WFO Dual-PE Dashboard (TYFZA1)</b><br /><sub>Source-built <code>pe-radio.bin</code> across phy0/phy1 — PE0 RX Uplink / PE1 TX Downlink</sub></p>
+      <p align="center"><b>📶 Open-Source Wi-Fi WFO Dual-PE Dashboard (TYFZA1)</b><br /><sub>Source-built <code>pe-radio-{rx,tx}.bin</code> across phy0/phy1 — PE0 RX Uplink / PE1 TX Downlink</sub></p>
     </td>
   </tr>
 </table>
@@ -92,7 +92,7 @@ flowchart TB
     subgraph CORE["⚙️ Userspace Daemons & Out-of-Tree Kernel Modules"]
         C_PON["rtl9617c-pon-control<br/>pon-oamd / Rust pon-omcid"]
         C_PE["rtl9617c-pe-offload<br/>kmod-rtl9617c-pe + Taroko Bare-Metal FW"]
-        C_WFO["rtl9617c-wfo<br/>kmod-rtl9617c-wfo + Source-Built pe-radio.bin"]
+        C_WFO["rtl9617c-wfo<br/>kmod-rtl9617c-wfo + Source-Built pe-radio-{rx,tx}.bin"]
         C_DPI["kmod-rtl9617c-dpi<br/>First-Packet L7 DPI / Anti-BT / Audit"]
         C_FTTR["openwrt-fttr<br/>Rust fttrd + kmod-tyfza1-cane-fpga"]
         C_FXS["rtl9617c-fxs<br/>kmod-rtl9617c-fxs + Optional fxs-h248d / fxs-v90d"]
@@ -133,7 +133,7 @@ All modules are maintained in dedicated standalone repositories linked here as G
 | :--- | :--- | :--- | :---: |
 | `rtl9617c-pe-offload` | [crysister/rtl9617c-pe-offload](https://github.com/crysister/rtl9617c-pe-offload/blob/main/README_EN.md) | Zero-patch out-of-tree `kmod-rtl9617c-pe` + **100% source-built** Taroko MIPS-I bare-metal firmware (`pe-offload.bin`, <32 KiB IMEM) for FQ-CoDel / IPSec / SRv6 / IPTV Multicast / L3QM Direct-RX with automatic idle clock gating | GPL-2.0 |
 | `luci-app-rtl9617c-pe` | [crysister/luci-app-rtl9617c-pe](https://github.com/crysister/luci-app-rtl9617c-pe/blob/main/README_EN.md) | Live dual 800 MHz PE0/PE1 dashboard: utilization bars, 3-mode switcher (Off / Wired Offload / Wi-Fi WFO), online core & crypto self-tests, and one-click power-down | GPL-2.0 |
-| `rtl9617c-wfo` | [crysister/rtl9617c-wfo](https://github.com/crysister/rtl9617c-wfo/blob/main/README_EN.md) | Out-of-tree `kmod-rtl9617c-wfo` + **100% source-built `pe-radio.bin`**: full multi-SSID AP+STA hardware Wi-Fi offload for `rtw89` with safe dynamic `rmmod` | GPL-2.0 |
+| `rtl9617c-wfo` | [crysister/rtl9617c-wfo](https://github.com/crysister/rtl9617c-wfo/blob/main/README_EN.md) | Out-of-tree `kmod-rtl9617c-wfo` + **100% source-built `pe-radio-{rx,tx}.bin`**: full multi-SSID AP+STA hardware Wi-Fi offload for `rtw89` with safe dynamic `rmmod` | GPL-2.0 |
 
 ### 🚀 Hardware SQM, First-Packet DPI Audit & Silicon Acceleration
 | Submodule | Standalone Repository | Key Selling Points | License |
@@ -226,7 +226,7 @@ Overview SoC temperature (`luci-app-rtl9617c-status-temp`) and other lightweight
 
 ### 5. Host Toolchain Notes
 - **PON OMCI (`rtl9617c-pon-control`) & FTTR (`openwrt-fttr`)**: Requires Rust `cargo` + `aarch64-unknown-linux-musl` target on the build host (or OpenWrt `staging_dir` Rust).
-- **PE Bare-Metal Firmware (`rtl9617c-pe-offload` & `rtl9617c-wfo-firmware`)**: Always compiled from source during package build (`pe-offload.bin` / `pe-radio.bin`); requires MIPS-capable `clang`, `ld.lld`, `llvm-objcopy`, `llvm-objdump`, and `python3`.
+- **PE Bare-Metal Firmware (`rtl9617c-pe-offload` & `rtl9617c-wfo-firmware`)**: Always compiled from source during package build (`pe-offload.bin` / `pe-radio-{rx,tx}.bin`); requires MIPS-capable `clang`, `ld.lld`, `llvm-objcopy`, `llvm-objdump`, and `python3`.
 - **Target Isolation**: All Realtek Taurus packages declare `@(TARGET_taurus||TARGET_rtl9617c)` for dual compatibility with ImmortalWrt (`taurus`) and OpenWrt (`rtl9617c`), preventing dependency pollution on unrelated targets (generic FTTR packages `openwrt-fttr` and `luci-app-fttr` remain multi-platform).
 
 ---
